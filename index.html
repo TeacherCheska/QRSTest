@@ -1,0 +1,3815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Santa's Magical Letter Bag: Q, R, S</title>
+  <style>
+    /* =========================================================================
+       SANTA'S MAGICAL LETTER BAG: Q, R, S
+       100% Offline-Ready, Single-File Classroom Touchscreen Game
+       ========================================================================= */
+    :root {
+      --sky-top: #0b1d3a;
+      --sky-mid: #163766;
+      --sky-bot: #275a94;
+      --snow: #f8fbff;
+      --snow-shade: #dce9f9;
+      --red: #d92638;
+      --red-dark: #a61626;
+      --green: #1d8a4e;
+      --green-dark: #136336;
+      --gold: #ffca28;
+      --gold-dark: #e09f00;
+      --blue: #2589f5;
+      --blue-dark: #1463bd;
+      --purple: #8448e0;
+      --purple-dark: #5e2ab0;
+      --orange: #ff7a29;
+      --ink: #172540;
+      --muted: #526480;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-lg: 0 14px 32px rgba(7, 19, 41, 0.32);
+      --shadow-md: 0 8px 18px rgba(7, 19, 41, 0.22);
+      --font-main: 'Fredoka', 'Nunito', 'Quicksand', 'Comic Sans MS', 'Chalkboard SE', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-main);
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bot) 100%);
+    }
+
+    /* Pause all ambient animations when game is paused */
+    body.is-paused *, body.is-paused *::before, body.is-paused *::after {
+      animation-play-state: paused !important;
+    }
+
+    /* =========================================================================
+       AMBIENT CHRISTMAS WONDERLAND BACKGROUND
+       ========================================================================= */
+    #wonderland-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Twinkling stars */
+    .bg-star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff9c4;
+      box-shadow: 0 0 8px #fff59d;
+      animation: twinkle 2.6s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Falling snowflakes */
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 16px;
+      pointer-events: none;
+      animation: snowFall linear infinite;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(35px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Snowy ground hills */
+    .snow-hills {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 22vh;
+      min-height: 110px;
+    }
+
+    /* Top Christmas string lights */
+    .string-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 36px;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+    }
+    .light-bulb {
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 60% 60%;
+      margin-top: 4px;
+      position: relative;
+      animation: bulbGlow 1.8s ease-in-out infinite alternate;
+    }
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 3px;
+      width: 8px;
+      height: 6px;
+      background: #2b3a4a;
+      border-radius: 2px;
+    }
+    .light-bulb:nth-child(4n+1) { background: #ff4757; box-shadow: 0 0 14px #ff4757; animation-delay: 0s; }
+    .light-bulb:nth-child(4n+2) { background: #ffd32a; box-shadow: 0 0 14px #ffd32a; animation-delay: 0.45s; }
+    .light-bulb:nth-child(4n+3) { background: #2ed573; box-shadow: 0 0 14px #2ed573; animation-delay: 0.9s; }
+    .light-bulb:nth-child(4n+4) { background: #37a0ff; box-shadow: 0 0 14px #37a0ff; animation-delay: 1.35s; }
+
+    @keyframes bulbGlow {
+      0% { opacity: 0.55; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* =========================================================================
+       APP SHELL (16:9 WIDESCREEN RESPONSIVE)
+       ========================================================================= */
+    #app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px 14px;
+      gap: 10px;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    /* TOP NAVIGATION BAR */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(11, 29, 58, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 22px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-md);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      padding-right: 6px;
+    }
+
+    /* Reward Counters in Top Bar */
+    .rewards-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 700;
+      font-size: clamp(0.85rem, 1.3vw, 1.08rem);
+    }
+    .reward-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    /* Team Competition Bar */
+    #team-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(11, 29, 58, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 6px 12px;
+      flex-shrink: 0;
+    }
+    #team-bar.visible { display: flex; flex-wrap: wrap; }
+    .team-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+      color: #fff;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      opacity: 0.75;
+    }
+    .team-pill.active {
+      opacity: 1;
+      transform: scale(1.07);
+      border-color: #fff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.65);
+    }
+    .team-red { background: linear-gradient(135deg, #ef3b49, #b71c2b); }
+    .team-green { background: linear-gradient(135deg, #27ae60, #167a3f); }
+    .team-blue { background: linear-gradient(135deg, #2e90fa, #175cd3); }
+    .team-yellow { background: linear-gradient(135deg, #f5b700, #c98600); color: #1d2536; }
+
+    /* =========================================================================
+       BUTTON STYLES (TACTILE, CHUNKY, CLASSROOM-FRIENDLY)
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 16px;
+      font-family: var(--font-main);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      padding: 10px 18px;
+      font-size: clamp(0.95rem, 1.4vw, 1.18rem);
+      color: #fff;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25), 0 8px 16px rgba(0, 0, 0, 0.2);
+      position: relative;
+      touch-action: manipulation;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-sm { padding: 7px 13px; font-size: clamp(0.82rem, 1.15vw, 0.98rem); border-radius: 13px; }
+    .btn-lg { padding: 14px 26px; font-size: clamp(1.1rem, 1.8vw, 1.45rem); border-radius: 20px; }
+    .btn-icon { padding: 8px 12px; min-width: 44px; min-height: 44px; border-radius: 14px; }
+
+    .btn-red { background: linear-gradient(180deg, #ff4b5c, #d61f33); }
+    .btn-green { background: linear-gradient(180deg, #2ecc71, #198749); }
+    .btn-blue { background: linear-gradient(180deg, #42a5f5, #1b6ec2); }
+    .btn-gold { background: linear-gradient(180deg, #ffd54f, #f5a600); color: #241900; }
+    .btn-purple { background: linear-gradient(180deg, #a46bf5, #6c35cc); }
+    .btn-orange { background: linear-gradient(180deg, #ff9642, #e05a14); }
+    .btn-snow { background: linear-gradient(180deg, #ffffff, #e2edf8); color: var(--ink); }
+    .btn-glass { background: rgba(255, 255, 255, 0.18); border: 2px solid rgba(255, 255, 255, 0.3); color: #fff; box-shadow: none; }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* Classroom Mode Overrides */
+    body.classroom-mode .teacher-only { display: none !important; }
+    body.classroom-mode .btn { font-size: clamp(1.1rem, 1.85vw, 1.5rem); padding: 12px 22px; }
+    body.classroom-mode .btn-sm { padding: 10px 16px; font-size: clamp(0.95rem, 1.45vw, 1.2rem); }
+
+    /* Traditional Chinese helper text */
+    .zh-text {
+      display: none;
+      font-size: 0.78em;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    body.show-zh .zh-text { display: block; }
+    body.show-zh .zh-inline { display: inline; }
+    .zh-inline { display: none; font-size: 0.85em; margin-left: 6px; opacity: 0.9; }
+
+    /* =========================================================================
+       MAIN STAGE AREA
+       ========================================================================= */
+    #stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      animation: fadeSlideIn 0.35s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: scale(0.98) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================================
+       OPENING HOME SCREEN
+       ========================================================================= */
+    #screen-home {
+      justify-content: space-between;
+      gap: 12px;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+    }
+
+    .home-hero {
+      display: grid;
+      grid-template-columns: 1.1fr 1.5fr 0.9fr;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-lg);
+      flex-shrink: 0;
+    }
+
+    .home-title-box {
+      text-align: center;
+      color: #fff;
+    }
+    .home-title {
+      font-size: clamp(1.6rem, 3.2vw, 2.9rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: #fff;
+      text-shadow: 0 4px 0 #a61626, 0 8px 20px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.8px;
+    }
+    .home-subtitle {
+      font-size: clamp(1rem, 1.7vw, 1.45rem);
+      color: #ffe899;
+      font-weight: 700;
+      margin-top: 6px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .home-letters-badge {
+      display: inline-flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .floating-letter-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(50px, 5.5vw, 72px);
+      height: clamp(50px, 5.5vw, 72px);
+      border-radius: 18px;
+      font-size: clamp(1.4rem, 2.3vw, 2rem);
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.25);
+      cursor: pointer;
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+    .floating-letter-chip:nth-child(1) { background: linear-gradient(135deg, #ff5252, #c62828); animation-delay: 0s; }
+    .floating-letter-chip:nth-child(2) { background: linear-gradient(135deg, #26c6da, #00838f); animation-delay: 0.4s; }
+    .floating-letter-chip:nth-child(3) { background: linear-gradient(135deg, #66bb6a, #2e7d32); animation-delay: 0.8s; }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .santa-stage-home {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      height: clamp(145px, 23vh, 220px);
+    }
+    .santa-svg-wrap {
+      height: 100%;
+      animation: santaBounce 2.8s ease-in-out infinite;
+      cursor: pointer;
+    }
+    @keyframes santaBounce {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    .tree-stage-home {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: clamp(145px, 23vh, 220px);
+      color: #fff;
+    }
+    .tree-caption {
+      font-size: clamp(0.75rem, 1.1vw, 0.95rem);
+      font-weight: 700;
+      color: #ffe899;
+      background: rgba(0,0,0,0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* Audio Start Prompt Banner */
+    #audio-start-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #ffca28, #ff9800);
+      color: #241900;
+      border-radius: 18px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+      box-shadow: var(--shadow-md);
+      flex-shrink: 0;
+    }
+    #audio-start-banner.hidden { display: none; }
+
+    /* Activity Grid on Home Screen */
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .activity-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 14px 12px;
+      border-radius: var(--radius-lg);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25), var(--shadow-md);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .activity-card:hover { transform: translateY(-5px) scale(1.015); filter: brightness(1.06); }
+    .activity-card:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
+    .activity-card.disabled-game { display: none; }
+
+    .act-1 { background: linear-gradient(145deg, #ef3b49, #b91c2b); }
+    .act-2 { background: linear-gradient(145deg, #2994f7, #1659b8); }
+    .act-3 { background: linear-gradient(145deg, #27ae60, #167a40); }
+    .act-4 { background: linear-gradient(145deg, #9b51e0, #6426a8); }
+    .act-5 { background: linear-gradient(145deg, #ff8c2b, #cf540e); }
+    .act-6 { background: linear-gradient(145deg, #f2b705, #c28400); color: #241900; }
+
+    .act-icon {
+      font-size: clamp(2rem, 3.6vw, 3.2rem);
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+    }
+    .act-title {
+      font-size: clamp(1.05rem, 1.8vw, 1.55rem);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    .act-sub {
+      font-size: clamp(0.78rem, 1.15vw, 0.98rem);
+      opacity: 0.92;
+      font-weight: 700;
+    }
+
+    .home-footer-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       COMMON ACTIVITY HEADER & CARD SHELL
+       ========================================================================= */
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 20px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow-md);
+      flex-shrink: 0;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .activity-header h2 {
+      font-size: clamp(1.1rem, 2vw, 1.65rem);
+      color: var(--red-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      background: #eef4fc;
+      border: 2px solid #d2e2f7;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-weight: 800;
+      font-size: clamp(0.88rem, 1.3vw, 1.1rem);
+    }
+
+    .activity-body {
+      flex: 1;
+      min-height: 0;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Teacher Answer Hint Highlight */
+    .answer-hint {
+      outline: 5px dashed #ffca28 !important;
+      outline-offset: 3px;
+      box-shadow: 0 0 22px rgba(255, 202, 40, 0.85) !important;
+    }
+
+    /* =========================================================================
+       ACTIVITY 1: SANTA'S LETTER SURPRISE
+       ========================================================================= */
+    .surprise-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.9fr 1.2fr 1.1fr;
+      align-items: center;
+      gap: 18px;
+      min-height: 0;
+    }
+    .surprise-santa-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      cursor: pointer;
+    }
+    .surprise-bag-hint {
+      background: #fff3cd;
+      color: #7c5200;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+      margin-top: 6px;
+    }
+    .surprise-letter-card {
+      background: linear-gradient(180deg, #fffdf5, #fff5d6);
+      border: 5px solid var(--gold);
+      border-radius: 30px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      animation: popFromBag 0.45s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+    @keyframes popFromBag {
+      0% { transform: scale(0.3) translateX(-120px) rotate(-14deg); opacity: 0; }
+      100% { transform: scale(1) translateX(0) rotate(0deg); opacity: 1; }
+    }
+    .big-letter-display {
+      font-size: clamp(4.2rem, 10vw, 8.2rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--red);
+      text-shadow: 0 5px 0 rgba(217, 38, 56, 0.18);
+      letter-spacing: 6px;
+    }
+    .big-letter-display .lower { color: var(--green); }
+
+    .vocab-card {
+      background: linear-gradient(180deg, #f0f7ff, #ddeeff);
+      border: 4px solid #90caf9;
+      border-radius: 28px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 100%;
+      max-height: 420px;
+    }
+    .vocab-illustration {
+      width: clamp(140px, 18vw, 240px);
+      height: clamp(140px, 18vw, 240px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vocab-word {
+      font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .vocab-word .first-char { color: var(--red); }
+
+    .surprise-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       ACTIVITY 2: RAINING CHRISTMAS LETTERS
+       ========================================================================= */
+    .rain-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #0f274e 0%, #1d4a82 70%, #e8f3ff 94%, #ffffff 100%);
+      overflow: hidden;
+      border: 3px solid #b3d4fc;
+    }
+    .rain-target-panel {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid var(--red);
+      border-radius: 24px;
+      padding: 8px 18px;
+      box-shadow: var(--shadow-md);
+    }
+    .rain-target-letter {
+      font-size: clamp(2.4rem, 4.5vw, 4rem);
+      font-weight: 900;
+      color: var(--red);
+      line-height: 1;
+      min-width: 56px;
+      text-align: center;
+    }
+    .falling-item {
+      position: absolute;
+      top: -90px;
+      width: clamp(74px, 7.2vw, 102px);
+      height: clamp(74px, 7.2vw, 102px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dff0ff 60%, #a5d3ff 100%);
+      border: 4px solid #fff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.8), 0 8px 14px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+      z-index: 10;
+      touch-action: manipulation;
+      transition: transform 0.12s ease;
+    }
+    .falling-item:active { transform: scale(0.92); }
+    .falling-item.shake-wrong {
+      animation: gentleShake 0.4s ease;
+      background: radial-gradient(circle, #fff0f0, #ffd4d4);
+    }
+    .falling-item.caught-pop {
+      animation: caughtBurst 0.35s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    @keyframes caughtBurst {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 1; background: #ffe066; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+
+    .rain-progress-wrap {
+      width: 140px;
+      height: 16px;
+      background: #dce8f8;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #b5ceef;
+    }
+    .rain-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2ecc71, #ffca28);
+      transition: width 0.25s ease;
+    }
+
+    /* =========================================================================
+       ACTIVITY 3: CHRISTMAS MEMORY GAME
+       ========================================================================= */
+    .memory-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .mode-tab {
+      background: #e9f1fb;
+      color: var(--ink);
+      border: 2px solid #c5daf4;
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.25vw, 1.05rem);
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green-dark);
+      box-shadow: 0 4px 10px rgba(29, 138, 78, 0.3);
+    }
+
+    .memory-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      align-content: center;
+    }
+    .memory-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .mem-card {
+      aspect-ratio: 4 / 3;
+      max-height: 195px;
+      width: 100%;
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .mem-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1.12, 0.36, 1);
+    }
+    .mem-card.flipped .mem-inner,
+    .mem-card.matched .mem-inner {
+      transform: rotateY(180deg);
+    }
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(10, 25, 50, 0.18);
+    }
+    .mem-front {
+      background: linear-gradient(145deg, #e63946, #b51726);
+      border: 4px solid #ffd54f;
+      color: #fff;
+    }
+    .mem-front::before {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 100%;
+      background: rgba(255, 213, 79, 0.85);
+    }
+    .mem-front::after {
+      content: '';
+      position: absolute;
+      height: 22px;
+      width: 100%;
+      background: rgba(255, 213, 79, 0.85);
+    }
+    .mem-front-bow {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+    }
+    .mem-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      border: 4px solid #42a5f5;
+      padding: 8px;
+    }
+    .mem-card.matched .mem-back {
+      border-color: #2ecc71;
+      background: #f0fff5;
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.45);
+    }
+    .mem-letter {
+      font-size: clamp(2.8rem, 5.5vw, 4.6rem);
+      font-weight: 900;
+      color: var(--red);
+      line-height: 1;
+    }
+    .mem-letter.lower { color: var(--green); }
+    .mem-pic-wrap {
+      width: clamp(64px, 8vw, 100px);
+      height: clamp(64px, 8vw, 100px);
+    }
+    .mem-pic-label {
+      font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       ACTIVITY 4: WRITE THE LETTER IN THE SNOW
+       ========================================================================= */
+    .write-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 16px;
+    }
+    .write-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .letter-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .letter-pick-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 3px solid #c5daf4;
+      background: #eef5fc;
+      font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .letter-pick-btn.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red-dark);
+    }
+
+    .write-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef6ff 65%, #d6e9ff 100%);
+      border: 5px solid #90caf9;
+      box-shadow: inset 0 0 30px rgba(100, 160, 230, 0.25);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #snow-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .write-feedback-pill {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       ACTIVITY 5: FILL SANTA'S MAGICAL BAG
+       ========================================================================= */
+    .bag-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .bag-drop-zone {
+      height: 100%;
+      max-height: 430px;
+      background: linear-gradient(180deg, #fff5f5, #ffe3e3);
+      border: 4px dashed #e57373;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .bag-drop-zone.drag-over {
+      background: #fff9db;
+      border-color: var(--gold-dark);
+      transform: scale(1.03);
+    }
+    .bag-prompt-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      height: 100%;
+    }
+    .bag-prompt-card {
+      width: 100%;
+      background: #f4f9ff;
+      border: 3px solid #bbdefb;
+      border-radius: 24px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .bag-prompt-title {
+      font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .bag-prompt-big {
+      font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .bag-choices {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .present-choice {
+      width: clamp(105px, 11vw, 145px);
+      height: clamp(115px, 12vw, 155px);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      position: relative;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.2), 0 10px 18px rgba(0,0,0,0.2);
+      transition: transform 0.16s ease;
+      touch-action: none;
+      color: #fff;
+      font-size: clamp(2.6rem, 4.5vw, 4rem);
+      font-weight: 900;
+      border: 4px solid #ffe066;
+    }
+    .present-choice:hover { transform: translateY(-6px); }
+    .present-choice.c0 { background: linear-gradient(145deg, #ef3b49, #b71c2b); }
+    .present-choice.c1 { background: linear-gradient(145deg, #27ae60, #167a40); }
+    .present-choice.c2 { background: linear-gradient(145deg, #2e90fa, #175cd3); }
+    .present-choice .bow-top {
+      position: absolute;
+      top: -16px;
+      font-size: 1.8rem;
+    }
+    .present-choice.dragging {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      transform: scale(1.12) rotate(-4deg);
+      cursor: grabbing;
+    }
+
+    /* =========================================================================
+       ACTIVITY 6: SANTA'S MYSTERY PRESENT
+       ========================================================================= */
+    .mystery-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .mystery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-content: center;
+      height: 100%;
+    }
+    .mystery-box {
+      background: linear-gradient(145deg, #ff5e6c, #c9182b);
+      border: 4px solid #ffd54f;
+      border-radius: 24px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+      cursor: pointer;
+      min-height: 120px;
+      box-shadow: 0 7px 0 rgba(0,0,0,0.22);
+      transition: transform 0.16s ease;
+    }
+    .mystery-box:nth-child(2) { background: linear-gradient(145deg, #2ecc71, #198749); }
+    .mystery-box:nth-child(3) { background: linear-gradient(145deg, #42a5f5, #1b6ec2); }
+    .mystery-box:nth-child(4) { background: linear-gradient(145deg, #ab47bc, #6a1b9a); }
+    .mystery-box:nth-child(5) { background: linear-gradient(145deg, #ff9800, #e65100); }
+    .mystery-box:nth-child(6) { background: linear-gradient(145deg, #26a69a, #00695c); }
+    .mystery-box:hover { transform: translateY(-5px) scale(1.03); }
+    .mystery-box.opened {
+      background: #edf5ff;
+      border-color: #90caf9;
+      color: var(--muted);
+      box-shadow: none;
+      cursor: default;
+    }
+    .mystery-tree-panel {
+      height: 100%;
+      background: linear-gradient(180deg, #0d2346, #1c447a);
+      border-radius: 26px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       MODALS (TEACHER MODE, MYSTERY CHALLENGE, CELEBRATION, CONFIRMATION)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 19, 41, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 28px;
+      border: 4px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-head {
+      background: linear-gradient(90deg, var(--red), var(--red-dark));
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Teacher Panel Sections */
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .teacher-section {
+      background: #f5f8fd;
+      border: 2px solid #d9e5f7;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .teacher-section h3 {
+      font-size: 1.05rem;
+      color: var(--red-dark);
+      border-bottom: 2px solid #e2ecfa;
+      padding-bottom: 6px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .setting-row input[type="range"] { width: 120px; accent-color: var(--red); }
+    .setting-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--green); cursor: pointer; }
+    .setting-row select, .setting-row input[type="password"], .setting-row input[type="text"] {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid #bfd3ee;
+      font-family: var(--font-main);
+      font-weight: 700;
+    }
+
+    /* Celebration Overlay */
+    #celebration-card {
+      background: linear-gradient(180deg, #fffdf5 0%, #fff1c2 100%);
+      text-align: center;
+      max-width: 620px;
+      padding: 26px;
+      align-items: center;
+      gap: 14px;
+    }
+    .celeb-title {
+      font-size: clamp(2rem, 4.2vw, 3.2rem);
+      font-weight: 900;
+      color: var(--red);
+      text-shadow: 0 3px 0 #ffd54f;
+    }
+    .celeb-sub {
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      font-weight: 900;
+      color: var(--green-dark);
+    }
+
+    /* Floating Sparkles & Toast */
+    .sparkle-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 200;
+      font-size: 28px;
+      animation: sparkleFloat 0.85s ease-out forwards;
+    }
+    @keyframes sparkleFloat {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      100% { transform: translate(-50%, -140%) scale(1.4) rotate(25deg); opacity: 0; }
+    }
+
+    #toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #172540;
+      color: #fff;
+      border: 3px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-weight: 800;
+      font-size: clamp(0.92rem, 1.3vw, 1.12rem);
+      z-index: 250;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.3s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast-banner.show { transform: translateX(-50%) translateY(0); }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (TABLET / IPAD / SMALL SCREENS)
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .home-hero { grid-template-columns: 1fr 1.4fr; }
+      .tree-stage-home { display: none; }
+      .activity-grid { grid-template-columns: repeat(2, 1fr); }
+      .surprise-layout { grid-template-columns: 1fr 1fr; }
+      .surprise-santa-col { display: none; }
+      .write-layout { grid-template-columns: 180px 1fr; }
+      .bag-layout, .mystery-layout { grid-template-columns: 1fr; overflow-y: auto; }
+      .mystery-tree-panel { min-height: 220px; }
+    }
+
+    @media (max-width: 680px) {
+      #app-shell { padding: 10px; }
+      .home-hero { grid-template-columns: 1fr; padding: 12px; }
+      .santa-stage-home { height: 120px; }
+      .write-layout { grid-template-columns: 1fr; }
+      .write-sidebar { flex-direction: row; flex-wrap: wrap; }
+      .memory-grid, .memory-grid.cols-4 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .mystery-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AMBIENT CHRISTMAS WONDERLAND BACKGROUND -->
+  <div id="wonderland-bg" aria-hidden="true">
+    <div id="stars-layer"></div>
+    <div id="snow-layer"></div>
+    <!-- Snowy Hills SVG -->
+    <svg class="snow-hills" viewBox="0 0 1440 240" preserveAspectRatio="none">
+      <path d="M0,120 Q360,20 720,110 T1440,80 L1440,240 L0,240 Z" fill="#dce9f9" opacity="0.85"></path>
+      <path d="M0,160 Q420,90 880,150 T1440,125 L1440,240 L0,240 Z" fill="#f8fbff"></path>
+    </svg>
+  </div>
+
+  <!-- SPARKLING CHRISTMAS LIGHTS -->
+  <div class="string-lights" aria-hidden="true" id="string-lights"></div>
+
+  <!-- CONFETTI OVERLAY CANVAS -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header id="top-bar">
+      <div class="bar-group">
+        <button class="btn btn-sm btn-red" id="btn-home" title="Home">
+          🏠 <span>Home</span>
+        </button>
+        <div class="brand-pill">
+          <span>🎅</span>
+          <span>Santa's Letter Bag: Q, R, S</span>
+        </div>
+      </div>
+
+      <!-- Rewards Counter -->
+      <div class="rewards-bar" id="rewards-bar" aria-label="Collected Rewards">
+        <span class="reward-chip" title="Christmas Stars">⭐ <span id="stat-stars">0</span></span>
+        <span class="reward-chip" title="Candy Canes">🍬 <span id="stat-candy">0</span></span>
+        <span class="reward-chip" title="Gingerbread Cookies">🍪 <span id="stat-cookies">0</span></span>
+        <span class="reward-chip" title="Tree Ornaments">🎄 <span id="stat-ornaments">0</span></span>
+        <span class="reward-chip" title="Magical Presents">🎁 <span id="stat-presents">0</span></span>
+      </div>
+
+      <!-- Controls -->
+      <div class="bar-group">
+        <button class="btn btn-sm btn-glass" id="btn-audio-toggle" title="Toggle Music / Audio">🔇 Audio</button>
+        <button class="btn btn-sm btn-glass" id="btn-pause-global" title="Pause / Resume">⏸️ Pause</button>
+        <button class="btn btn-sm btn-glass" id="btn-classroom-mode" title="Classroom Fullscreen Mode">🏫 Classroom</button>
+        <button class="btn btn-sm btn-glass" id="btn-fullscreen" title="Fullscreen">⛶</button>
+        <button class="btn btn-sm btn-gold teacher-only" id="btn-teacher-gear" title="Teacher Mode">⚙️ Teacher</button>
+      </div>
+    </header>
+
+    <!-- OPTIONAL TEAM COMPETITION BAR -->
+    <div id="team-bar" aria-label="Team Competition Scoreboard">
+      <span style="color:#ffe899; font-weight:800; font-size:0.95rem;">Active Team:</span>
+      <button class="team-pill team-red active" data-team="red">🔴 Red: <span id="team-score-red">0</span></button>
+      <button class="team-pill team-green" data-team="green">🟢 Green: <span id="team-score-green">0</span></button>
+      <button class="team-pill team-blue" data-team="blue">🔵 Blue: <span id="team-score-blue">0</span></button>
+      <button class="team-pill team-yellow" data-team="yellow">🟡 Yellow: <span id="team-score-yellow">0</span></button>
+    </div>
+
+    <!-- MAIN STAGE -->
+    <main id="stage">
+
+      <!-- ===================================================================
+           OPENING SCREEN
+           =================================================================== -->
+      <section id="screen-home" class="screen active">
+        <!-- Audio Enable Prompt (starts music & unlocks Web Audio on teacher gesture) -->
+        <div id="audio-start-banner">
+          <span>🎵 Click to enable Christmas music, sound effects, and letter pronunciation!</span>
+          <span class="zh-inline">（點擊開啟聖誕音樂與字母發音）</span>
+          <button class="btn btn-sm btn-red" id="btn-enable-audio-now">🔊 Start &amp; Enable Audio</button>
+        </div>
+
+        <div class="home-hero">
+          <div class="santa-stage-home" id="home-santa-wrap" title="Tap Santa!"></div>
+
+          <div class="home-title-box">
+            <h1 class="home-title">SANTA'S MAGICAL LETTER BAG</h1>
+            <p class="home-subtitle">
+              Can you help Santa find his missing letters?
+              <span class="zh-text">你能幫聖誕老公公找到不見的字母嗎？</span>
+            </p>
+            <div class="home-letters-badge">
+              <div class="floating-letter-chip" onclick="GameAudio.speakLetter('Q')" title="Hear Q">Qq</div>
+              <div class="floating-letter-chip" onclick="GameAudio.speakLetter('R')" title="Hear R">Rr</div>
+              <div class="floating-letter-chip" onclick="GameAudio.speakLetter('S')" title="Hear S">Ss</div>
+            </div>
+          </div>
+
+          <div class="tree-stage-home">
+            <div id="home-tree-wrap" style="height: 85%;"></div>
+            <div class="tree-caption">Santa's Tree: <span id="home-tree-count">0</span> Ornaments</div>
+          </div>
+        </div>
+
+        <!-- 6 Large Activity Buttons -->
+        <div class="activity-grid">
+          <button class="activity-card act-1" data-game="surprise" onclick="App.openActivity('surprise')">
+            <div class="act-icon">🎅✨</div>
+            <div class="act-title">Learn the Letters</div>
+            <div class="act-sub">Santa's Letter Surprise<span class="zh-text">認識字母 Qq, Rr, Ss</span></div>
+          </button>
+
+          <button class="activity-card act-2" data-game="rain" onclick="App.openActivity('rain')">
+            <div class="act-icon">❄️🔤</div>
+            <div class="act-title">Raining Letters</div>
+            <div class="act-sub">Catch Falling Snowflakes<span class="zh-text">接住飄落的聖誕字母</span></div>
+          </button>
+
+          <button class="activity-card act-3" data-game="memory" onclick="App.openActivity('memory')">
+            <div class="act-icon">🎁🧠</div>
+            <div class="act-title">Memory Game</div>
+            <div class="act-sub">Match Christmas Presents<span class="zh-text">聖誕禮物配對翻翻樂</span></div>
+          </button>
+
+          <button class="activity-card act-4" data-game="write" onclick="App.openActivity('write')">
+            <div class="act-icon">✍️☃️</div>
+            <div class="act-title">Write the Letter</div>
+            <div class="act-sub">Trace &amp; Write in the Snow<span class="zh-text">在雪地裡描寫字母</span></div>
+          </button>
+
+          <button class="activity-card act-5" data-game="bag" onclick="App.openActivity('bag')">
+            <div class="act-icon">🎒🌈</div>
+            <div class="act-title">Fill Santa's Bag</div>
+            <div class="act-sub">Drag or Tap the Right Letter<span class="zh-text">幫聖誕袋收集正確字母</span></div>
+          </button>
+
+          <button class="activity-card act-6" data-game="mystery" onclick="App.openActivity('mystery')">
+            <div class="act-icon">🎄❓</div>
+            <div class="act-title">Mystery Present</div>
+            <div class="act-sub">Decorate Santa's Tree!<span class="zh-text">神秘禮物挑戰與裝飾聖誕樹</span></div>
+          </button>
+        </div>
+
+        <div class="home-footer-row teacher-only">
+          <button class="btn btn-sm btn-snow" onclick="TeacherPanel.open()">⚙️ Teacher Mode <span class="zh-inline">教師模式</span></button>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           ACTIVITY 1: SANTA'S LETTER SURPRISE
+           =================================================================== -->
+      <section id="screen-surprise" class="screen">
+        <div class="activity-header">
+          <h2>🎅 Activity 1: Santa's Letter Surprise <span class="zh-inline">聖誕袋字母驚喜</span></h2>
+          <div class="hud-pills">
+            <span class="hud-pill" id="surprise-counter">1 / 3</span>
+            <button class="btn btn-sm btn-green" onclick="App.nextActivity('surprise')">Next Game ➡️</button>
+          </div>
+        </div>
+        <div class="activity-body">
+          <div class="surprise-layout">
+            <div class="surprise-santa-col" id="surprise-santa-tap" title="Tap Santa's Bag!">
+              <div id="surprise-santa-svg" style="height: 250px;"></div>
+              <div class="surprise-bag-hint">👆 Tap Santa's Bag! <span class="zh-inline">點點聖誕袋！</span></div>
+            </div>
+
+            <div class="surprise-letter-card" id="surprise-letter-card">
+              <div class="big-letter-display" id="surprise-big-letter">Q<span class="lower">q</span></div>
+              <button class="btn btn-lg btn-blue" id="surprise-speak-btn">
+                🔊 Say Letter Name <span class="zh-inline">聽字母發音</span>
+              </button>
+            </div>
+
+            <div class="vocab-card">
+              <div class="vocab-illustration" id="surprise-vocab-svg"></div>
+              <div class="vocab-word" id="surprise-vocab-word"><span class="first-char">Q</span>uiet</div>
+              <div class="zh-text" id="surprise-vocab-zh" style="font-size:1.15rem; color:var(--muted);">安靜</div>
+            </div>
+          </div>
+
+          <div class="surprise-controls">
+            <button class="btn btn-snow" id="surprise-prev">⬅️ Previous</button>
+            <button class="btn btn-purple" id="surprise-shuffle">🔀 Shuffle</button>
+            <button class="btn btn-green" id="surprise-next">Next ➡️</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           ACTIVITY 2: RAINING CHRISTMAS LETTERS
+           =================================================================== -->
+      <section id="screen-rain" class="screen">
+        <div class="activity-header">
+          <h2>❄️ Activity 2: Raining Christmas Letters <span class="zh-inline">飄落的聖誕字母</span></h2>
+          <div class="hud-pills">
+            <div style="display:flex; gap:6px;">
+              <button class="mode-tab active" data-rain-diff="easy">Easy</button>
+              <button class="mode-tab" data-rain-diff="medium">Medium</button>
+              <button class="mode-tab" data-rain-diff="hard">Hard</button>
+            </div>
+            <span class="hud-pill">⭐ Score: <span id="rain-score">0</span></span>
+            <span class="hud-pill">⏱️ <span id="rain-timer">60</span>s</span>
+            <div class="rain-progress-wrap" title="Progress"><div class="rain-progress-fill" id="rain-progress"></div></div>
+            <button class="btn btn-sm btn-orange" id="rain-replay">🔄 Replay</button>
+            <button class="btn btn-sm btn-green" onclick="App.nextActivity('rain')">Next ➡️</button>
+          </div>
+        </div>
+        <div class="activity-body" style="padding:10px;">
+          <div class="rain-stage" id="rain-stage">
+            <div class="rain-target-panel">
+              <div id="rain-santa-mini" style="width:58px; height:58px;"></div>
+              <div>
+                <div style="font-size:0.85rem; font-weight:800; color:var(--muted);">
+                  Catch this letter! <span class="zh-inline">接住這個字母！</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <div class="rain-target-letter" id="rain-target-letter">Q</div>
+                  <button class="btn btn-sm btn-blue" id="rain-speak-btn" title="Hear letter name">🔊</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           ACTIVITY 3: CHRISTMAS MEMORY GAME
+           =================================================================== -->
+      <section id="screen-memory" class="screen">
+        <div class="activity-header">
+          <h2>🎁 Activity 3: Christmas Memory Game <span class="zh-inline">聖誕記憶翻牌</span></h2>
+          <div class="hud-pills">
+            <span class="hud-pill">✨ Pairs: <span id="mem-pairs">0</span> / <span id="mem-total">3</span></span>
+            <span class="hud-pill">👆 Tries: <span id="mem-tries">0</span></span>
+            <button class="btn btn-sm btn-orange" id="mem-replay">🔄 Shuffle</button>
+            <button class="btn btn-sm btn-green" onclick="App.nextActivity('memory')">Next ➡️</button>
+          </div>
+        </div>
+        <div class="activity-body">
+          <div class="memory-controls">
+            <button class="mode-tab active" data-mem-mode="A">Mode A: Q ↔ q <span class="zh-inline">大小寫配對</span></button>
+            <button class="mode-tab" data-mem-mode="B">Mode B: Letter ↔ Picture <span class="zh-inline">字母與圖片</span></button>
+            <button class="mode-tab" data-mem-mode="C">Mode C: Mixed Challenge <span class="zh-inline">綜合挑戰</span></button>
+          </div>
+          <div class="memory-grid" id="memory-grid"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           ACTIVITY 4: WRITE THE LETTER IN THE SNOW
+           =================================================================== -->
+      <section id="screen-write" class="screen">
+        <div class="activity-header">
+          <h2>✍️ Activity 4: Write the Letter in the Snow <span class="zh-inline">雪地字母書寫</span></h2>
+          <div class="hud-pills">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="mode-tab active" data-write-mode="watch">1. Watch <span class="zh-inline">看示範</span></button>
+              <button class="mode-tab" data-write-mode="trace">2. Trace <span class="zh-inline">描寫</span></button>
+              <button class="mode-tab" data-write-mode="write">3. Write <span class="zh-inline">自由寫</span></button>
+            </div>
+            <button class="btn btn-sm btn-green" onclick="App.nextActivity('write')">Next ➡️</button>
+          </div>
+        </div>
+        <div class="activity-body">
+          <div class="write-layout">
+            <div class="write-sidebar">
+              <div style="font-weight:800; color:var(--muted); font-size:0.95rem;">
+                Choose a Letter <span class="zh-inline">選擇字母</span>
+              </div>
+              <div class="letter-selector-grid" id="write-letter-picker"></div>
+
+              <button class="btn btn-blue" id="write-speak-btn">🔊 Say Letter</button>
+              <button class="btn btn-purple" id="write-replay-anim">▶️ Watch Stroke</button>
+              <button class="btn btn-gold" id="write-toggle-guide">👁️ Show Guide</button>
+              <button class="btn btn-snow" id="write-undo">↩️ Undo</button>
+              <button class="btn btn-red" id="write-clear">🧹 Clear</button>
+              <button class="btn btn-green" id="write-next-letter">Next Letter ➡️</button>
+            </div>
+
+            <div class="write-canvas-wrap" id="write-canvas-wrap">
+              <canvas id="snow-canvas"></canvas>
+              <div class="write-feedback-pill" id="write-feedback">Watch how to write Q!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           ACTIVITY 5: FILL SANTA'S MAGICAL BAG
+           =================================================================== -->
+      <section id="screen-bag" class="screen">
+        <div class="activity-header">
+          <h2>🎒 Activity 5: Fill Santa's Magical Bag <span class="zh-inline">裝滿聖誕老公公的袋子</span></h2>
+          <div class="hud-pills">
+            <span class="hud-pill">🎁 Collected: <span id="bag-progress">0</span> / 8</span>
+            <button class="btn btn-sm btn-orange" id="bag-replay">🔄 New Round</button>
+            <button class="btn btn-sm btn-green" onclick="App.nextActivity('bag')">Next ➡️</button>
+          </div>
+        </div>
+        <div class="activity-body">
+          <div class="bag-layout">
+            <div class="bag-drop-zone" id="bag-drop-zone">
+              <div id="bag-santa-svg" style="height:240px;"></div>
+              <div style="font-weight:900; font-size:1.15rem; color:var(--red-dark); text-align:center;">
+                Drop or Tap a Present for Santa!
+                <span class="zh-text">把禮物拖進聖誕袋，或直接點擊禮物！</span>
+              </div>
+            </div>
+
+            <div class="bag-prompt-area">
+              <div class="bag-prompt-card" id="bag-prompt-card">
+                <div class="bag-prompt-title" id="bag-prompt-title">Which letter matches this picture?</div>
+                <div id="bag-prompt-visual"></div>
+              </div>
+              <div class="bag-choices" id="bag-choices"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           ACTIVITY 6: SANTA'S MYSTERY PRESENT
+           =================================================================== -->
+      <section id="screen-mystery" class="screen">
+        <div class="activity-header">
+          <h2>🎄 Activity 6: Santa's Mystery Present <span class="zh-inline">聖誕神秘禮物</span></h2>
+          <div class="hud-pills">
+            <span class="hud-pill">🎄 Ornaments: <span id="mystery-count">0</span> / 6</span>
+            <button class="btn btn-sm btn-orange" id="mystery-replay">🔄 New Presents</button>
+            <button class="btn btn-sm btn-green" onclick="App.openActivity('home')">🏠 Home</button>
+          </div>
+        </div>
+        <div class="activity-body">
+          <div class="mystery-layout">
+            <div class="mystery-grid" id="mystery-grid"></div>
+            <div class="mystery-tree-panel">
+              <div style="font-weight:900; font-size:1.2rem; color:#ffe899;">
+                Santa's Christmas Tree
+                <span class="zh-text" style="color:#fff;">聖誕老公公的聖誕樹</span>
+              </div>
+              <div id="mystery-tree-svg" style="height:270px; width:100%;"></div>
+              <div style="font-size:0.95rem; opacity:0.92;">
+                Open presents to earn ornaments!
+                <span class="zh-text">打開禮物完成挑戰，裝飾聖誕樹！</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: MYSTERY PRESENT MINI-CHALLENGE
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-mystery">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-head">
+        <h2 style="font-size:1.35rem;">🎁 Mystery Present Challenge!</h2>
+        <button class="btn btn-sm btn-glass" onclick="MysteryGame.closeModal()">✖</button>
+      </div>
+      <div class="modal-body" id="mystery-modal-body" style="align-items:center; text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: TEACHER MODE CONTROL PANEL
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-teacher">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙️ Teacher Mode Control Panel <span class="zh-inline">教師控制面板</span></h2>
+        <button class="btn btn-sm btn-glass" onclick="TeacherPanel.close()">✖ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="teacher-grid">
+          <!-- Letters & Games -->
+          <div class="teacher-section">
+            <h3>🔤 Active Letters &amp; Games</h3>
+            <div class="setting-row">
+              <span>Letters to Practice:</span>
+              <div style="display:flex; gap:12px;">
+                <label><input type="checkbox" id="t-let-Q" checked> Qq</label>
+                <label><input type="checkbox" id="t-let-R" checked> Rr</label>
+                <label><input type="checkbox" id="t-let-S" checked> Ss</label>
+              </div>
+            </div>
+            <div class="setting-row"><span>1. Learn the Letters</span><input type="checkbox" id="t-game-surprise" checked></div>
+            <div class="setting-row"><span>2. Raining Letters</span><input type="checkbox" id="t-game-rain" checked></div>
+            <div class="setting-row"><span>3. Memory Game</span><input type="checkbox" id="t-game-memory" checked></div>
+            <div class="setting-row"><span>4. Write in the Snow</span><input type="checkbox" id="t-game-write" checked></div>
+            <div class="setting-row"><span>5. Fill Santa's Bag</span><input type="checkbox" id="t-game-bag" checked></div>
+            <div class="setting-row"><span>6. Mystery Present</span><input type="checkbox" id="t-game-mystery" checked></div>
+          </div>
+
+          <!-- Gameplay Tuning -->
+          <div class="teacher-section">
+            <h3>🎮 Difficulty, Timer &amp; Helpers</h3>
+            <div class="setting-row">
+              <span>Default Difficulty</span>
+              <select id="t-difficulty">
+                <option value="easy">Easy (Uppercase)</option>
+                <option value="medium">Medium (Upper + Lower)</option>
+                <option value="hard">Hard (Faster Mixed)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Raining Timer (sec)</span>
+              <select id="t-timer">
+                <option value="30">30s</option>
+                <option value="45">45s</option>
+                <option value="60" selected>60s</option>
+                <option value="90">90s</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Falling Speed (<span id="t-speed-val">1.0</span>x)</span>
+              <input type="range" id="t-speed" min="0.5" max="1.8" step="0.1" value="1.0">
+            </div>
+            <div class="setting-row">
+              <span>Traditional Chinese (繁體中文)</span>
+              <input type="checkbox" id="t-zh">
+            </div>
+            <div class="setting-row">
+              <span>Show Answer Hints</span>
+              <input type="checkbox" id="t-hints">
+            </div>
+            <div class="setting-row">
+              <span>Team Competition Mode</span>
+              <input type="checkbox" id="t-teams">
+            </div>
+            <div class="setting-row">
+              <span>Require Teacher PIN (1234)</span>
+              <input type="checkbox" id="t-pin-enabled">
+            </div>
+          </div>
+
+          <!-- Audio Controls -->
+          <div class="teacher-section">
+            <h3>🔊 Audio &amp; Pronunciation</h3>
+            <div class="setting-row"><span>Master Mute</span><input type="checkbox" id="t-mute"></div>
+            <div class="setting-row"><span>Background Music ON</span><input type="checkbox" id="t-music-on" checked></div>
+            <div class="setting-row">
+              <span>Christmas Melody</span>
+              <select id="t-melody">
+                <option value="jingle">Jingle Bells</option>
+                <option value="deck">Deck the Halls</option>
+                <option value="wish">We Wish You a Merry Christmas</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Music Volume</span>
+              <input type="range" id="t-music-vol" min="0" max="1" step="0.05" value="0.35">
+            </div>
+            <div class="setting-row">
+              <span>Pronunciation Volume</span>
+              <input type="range" id="t-voice-vol" min="0" max="1" step="0.05" value="1.0">
+            </div>
+            <div class="setting-row"><span>Sound Effects ON</span><input type="checkbox" id="t-sfx-on" checked></div>
+            <div class="setting-row" style="justify-content:flex-start; gap:8px;">
+              <button class="btn btn-sm btn-blue" onclick="GameAudio.speakLetter('Q')">🔊 Test Q</button>
+              <button class="btn btn-sm btn-blue" onclick="GameAudio.speakLetter('R')">🔊 Test R</button>
+              <button class="btn btn-sm btn-blue" onclick="GameAudio.speakLetter('S')">🔊 Test S</button>
+            </div>
+          </div>
+
+          <!-- Summary & Actions -->
+          <div class="teacher-section">
+            <h3>📊 Classroom Summary &amp; Actions</h3>
+            <div id="teacher-summary-box" style="font-size:0.9rem; line-height:1.5; background:#fff; padding:10px; border-radius:12px; border:1px solid #d5e3f7;"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-sm btn-purple" onclick="TeacherPanel.shuffleAll()">🔀 Shuffle Questions</button>
+              <button class="btn btn-sm btn-blue" onclick="App.togglePause()">⏸️ Pause / Resume</button>
+              <button class="btn btn-sm btn-orange" onclick="TeacherPanel.resetCurrentGame()">🔄 Reset Current Game</button>
+              <button class="btn btn-sm btn-red" onclick="TeacherPanel.confirmResetAll()">🗑️ Reset All Scores</button>
+            </div>
+            <div style="font-weight:800; font-size:0.88rem; margin-top:4px;">Quick Preview Activity:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn btn-sm btn-snow" onclick="TeacherPanel.preview('surprise')">1. Learn</button>
+              <button class="btn btn-sm btn-snow" onclick="TeacherPanel.preview('rain')">2. Rain</button>
+              <button class="btn btn-sm btn-snow" onclick="TeacherPanel.preview('memory')">3. Memory</button>
+              <button class="btn btn-sm btn-snow" onclick="TeacherPanel.preview('write')">4. Write</button>
+              <button class="btn btn-sm btn-snow" onclick="TeacherPanel.preview('bag')">5. Bag</button>
+              <button class="btn btn-sm btn-snow" onclick="TeacherPanel.preview('mystery')">6. Mystery</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: PIN / CONFIRMATION DIALOG (NO BROWSER alert/confirm)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-dialog">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 id="dialog-title">Confirm</h2>
+        <button class="btn btn-sm btn-glass" onclick="Dialog.close()">✖</button>
+      </div>
+      <div class="modal-body" id="dialog-body" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CELEBRATION SCREEN
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-celebration">
+    <div class="modal-card" id="celebration-card">
+      <div id="celeb-santa-svg" style="height:170px;"></div>
+      <div class="celeb-title">MERRY CHRISTMAS!</div>
+      <div class="celeb-sub">YOU HELPED SANTA!</div>
+      <div id="celeb-reward-text" style="font-size:1.15rem; font-weight:800; color:var(--ink);"></div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+        <button class="btn btn-lg btn-green" id="celeb-replay-btn">🔄 Play Again</button>
+        <button class="btn btn-lg btn-red" onclick="Celebration.close(); App.openActivity('home')">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-BLOCKING TOAST NOTIFICATION -->
+  <div id="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. CORE CURRICULUM DATA & SAFE STORAGE
+       ========================================================================= */
+    const CURRICULUM = {
+      Q: {
+        upper: 'Q', lower: 'q', word: 'Quiet', missing: '_uiet', zh: '安靜',
+        color: '#d92638', emoji: '🤫'
+      },
+      R: {
+        upper: 'R', lower: 'r', word: 'Rainbow', missing: '_ainbow', zh: '彩虹',
+        color: '#2589f5', emoji: '🌈'
+      },
+      S: {
+        upper: 'S', lower: 's', word: 'Socks', missing: '_ocks', zh: '襪子',
+        color: '#1d8a4e', emoji: '🧦'
+      }
+    };
+
+    const STORAGE_KEY = 'santa_letter_bag_qrs_v1';
+    const SafeStorage = {
+      memory: {},
+      get(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return this.memory[key] !== undefined ? this.memory[key] : fallback;
+        }
+      },
+      set(key, val) {
+        this.memory[key] = val;
+        try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+    };
+
+    const DEFAULT_STATE = {
+      settings: {
+        activeLetters: { Q: true, R: true, S: true },
+        enabledGames: { surprise: true, rain: true, memory: true, write: true, bag: true, mystery: true },
+        difficulty: 'easy',
+        rainTimer: 60,
+        rainSpeed: 1.0,
+        showZh: false,
+        showHints: false,
+        teamMode: false,
+        pinEnabled: false,
+        pinCode: '1234',
+        masterMute: false,
+        musicOn: true,
+        melody: 'jingle',
+        musicVol: 0.35,
+        voiceVol: 1.0,
+        sfxOn: true
+      },
+      rewards: { stars: 0, candy: 0, cookies: 0, ornaments: 0, presents: 0 },
+      teams: { active: 'red', scores: { red: 0, green: 0, blue: 0, yellow: 0 } },
+      stats: {
+        Q: { correct: 0, attempts: 0 },
+        R: { correct: 0, attempts: 0 },
+        S: { correct: 0, attempts: 0 },
+        completedGames: 0
+      }
+    };
+
+    let State = deepMerge(structuredClone(DEFAULT_STATE), SafeStorage.get(STORAGE_KEY, {}));
+
+    function deepMerge(target, src) {
+      if (!src || typeof src !== 'object') return target;
+      for (const k of Object.keys(src)) {
+        if (src[k] && typeof src[k] === 'object' && !Array.isArray(src[k]) && target[k]) {
+          deepMerge(target[k], src[k]);
+        } else {
+          target[k] = src[k];
+        }
+      }
+      return target;
+    }
+
+    function saveState() {
+      SafeStorage.set(STORAGE_KEY, State);
+    }
+
+    function getActiveLetters() {
+      const list = ['Q', 'R', 'S'].filter(l => State.settings.activeLetters[l]);
+      return list.length ? list : ['Q', 'R', 'S'];
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =========================================================================
+       2. ORIGINAL SVG ILLUSTRATIONS (SANTA, TREE, QUIET, RAINBOW, SOCKS)
+       ========================================================================= */
+    const SVGs = {
+      santa(withBag = true) {
+        return `
+        <svg viewBox="0 0 240 230" width="100%" height="100%" aria-label="Santa Claus">
+          ${withBag ? `
+          <!-- Magical Red Bag -->
+          <g>
+            <ellipse cx="178" cy="158" rx="48" ry="52" fill="#b71c2b" stroke="#ffd54f" stroke-width="4"/>
+            <path d="M150,114 Q178,94 206,114 L196,128 L160,128 Z" fill="#d92638"/>
+            <rect x="158" y="114" width="40" height="10" rx="5" fill="#ffd54f"/>
+            <text x="178" y="168" text-anchor="middle" fill="#ffe066" font-size="34" font-weight="900">✨</text>
+          </g>` : ''}
+          <!-- Body -->
+          <ellipse cx="96" cy="164" rx="54" ry="52" fill="#d92638"/>
+          <rect x="44" y="158" width="104" height="16" rx="6" fill="#232c3d"/>
+          <rect x="82" y="154" width="28" height="24" rx="5" fill="#ffca28" stroke="#b87d00" stroke-width="3"/>
+          <!-- Face -->
+          <circle cx="96" cy="92" r="36" fill="#ffd8b8"/>
+          <!-- Rosy Cheeks -->
+          <circle cx="76" cy="98" r="7" fill="#ff8a9a" opacity="0.7"/>
+          <circle cx="116" cy="98" r="7" fill="#ff8a9a" opacity="0.7"/>
+          <!-- Eyes -->
+          <circle cx="83" cy="86" r="5" fill="#1b263b"/>
+          <circle cx="109" cy="86" r="5" fill="#1b263b"/>
+          <circle cx="85" cy="84" r="1.8" fill="#fff"/>
+          <circle cx="111" cy="84" r="1.8" fill="#fff"/>
+          <!-- Fluffy Beard -->
+          <path d="M58,96 Q54,142 96,148 Q138,142 134,96 Q116,112 96,108 Q76,112 58,96 Z" fill="#ffffff" stroke="#e3edf7" stroke-width="2"/>
+          <!-- Nose & Smile -->
+          <ellipse cx="96" cy="95" rx="7" ry="5.5" fill="#ef5350"/>
+          <path d="M86,108 Q96,117 106,108" fill="none" stroke="#d92638" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Santa Hat -->
+          <path d="M58,74 Q88,18 142,46 Q128,60 132,76 Z" fill="#d92638"/>
+          <rect x="54" y="64" width="84" height="18" rx="9" fill="#ffffff"/>
+          <circle cx="144" cy="48" r="12" fill="#ffffff"/>
+          <!-- Mittens -->
+          <circle cx="46" cy="148" r="14" fill="#1d8a4e"/>
+          <circle cx="144" cy="140" r="14" fill="#1d8a4e"/>
+        </svg>`;
+      },
+
+      tree(ornamentCount = 0) {
+        const coords = [
+          [100, 76, '#ff4757'], [82, 108, '#ffd32a'], [118, 112, '#37a0ff'],
+          [72, 146, '#ff6b81'], [102, 142, '#ffd32a'], [130, 150, '#a46bf5'],
+          [62, 182, '#37a0ff'], [92, 178, '#ff4757'], [122, 182, '#ffd32a'],
+          [144, 186, '#ff9642'], [86, 88, '#2ed573'], [114, 165, '#ff4757']
+        ];
+        const visibleOrnaments = Math.min(ornamentCount, coords.length);
+        let ornSvg = '';
+        for (let i = 0; i < visibleOrnaments; i++) {
+          const [cx, cy, col] = coords[i];
+          ornSvg += `<circle cx="${cx}" cy="${cy}" r="8" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+        }
+        return `
+        <svg viewBox="0 0 200 240" width="100%" height="100%" aria-label="Christmas Tree">
+          <!-- Trunk -->
+          <rect x="85" y="196" width="30" height="32" rx="6" fill="#7c4a21"/>
+          <!-- Tree Layers -->
+          <polygon points="100,26 48,105 152,105" fill="#219653" stroke="#166b3a" stroke-width="3"/>
+          <polygon points="100,66 36,154 164,154" fill="#1d8a4e" stroke="#166b3a" stroke-width="3"/>
+          <polygon points="100,112 24,202 176,202" fill="#167a42" stroke="#115c31" stroke-width="3"/>
+          <!-- Golden Star -->
+          <polygon points="100,6 107,22 124,23 111,34 115,50 100,41 85,50 89,34 76,23 93,22" fill="#ffd54f" stroke="#e09f00" stroke-width="2"/>
+          <!-- Ornaments -->
+          ${ornSvg}
+        </svg>`;
+      },
+
+      vocab(letter) {
+        if (letter === 'Q') {
+          // Cute Elf placing finger over lips (Quiet)
+          return `
+          <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Quiet Elf">
+            <circle cx="110" cy="110" r="98" fill="#fff5f7" stroke="#ffcdd2" stroke-width="4"/>
+            <!-- Pointy Elf Ears -->
+            <polygon points="56,108 32,96 54,126" fill="#ffd8b8"/>
+            <polygon points="164,108 188,96 166,126" fill="#ffd8b8"/>
+            <!-- Face -->
+            <circle cx="110" cy="116" r="52" fill="#ffd8b8"/>
+            <!-- Rosy Cheeks -->
+            <circle cx="80" cy="126" r="9" fill="#ff9eb5" opacity="0.65"/>
+            <circle cx="140" cy="126" r="9" fill="#ff9eb5" opacity="0.65"/>
+            <!-- Eyes -->
+            <circle cx="92" cy="108" r="6.5" fill="#1b263b"/>
+            <circle cx="128" cy="108" r="6.5" fill="#1b263b"/>
+            <circle cx="94" cy="105" r="2.2" fill="#fff"/>
+            <circle cx="130" cy="105" r="2.2" fill="#fff"/>
+            <!-- Small "O" Quiet Mouth -->
+            <circle cx="110" cy="136" r="7" fill="#d92638"/>
+            <!-- Elf Hat -->
+            <path d="M54,94 Q102,16 172,56 Q152,82 164,94 Z" fill="#1d8a4e"/>
+            <path d="M52,92 L72,82 L90,94 L110,82 L130,94 L148,82 L166,92 Z" fill="#d92638"/>
+            <circle cx="174" cy="56" r="10" fill="#ffca28"/>
+            <!-- Hand & Finger over lips -->
+            <rect x="103" y="122" width="14" height="44" rx="7" fill="#ffd8b8" stroke="#e0ad89" stroke-width="2"/>
+            <ellipse cx="110" cy="166" rx="22" ry="15" fill="#ffd8b8" stroke="#e0ad89" stroke-width="2"/>
+            <!-- Soft Sparkles -->
+            <text x="166" y="156" font-size="26">🤫</text>
+          </svg>`;
+        }
+        if (letter === 'R') {
+          // Colorful Rainbow over Santa's snowy village
+          return `
+          <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Rainbow over Santa's Village">
+            <circle cx="110" cy="110" r="98" fill="#e6f4ff" stroke="#90caf9" stroke-width="4"/>
+            <!-- Rainbow Arcs -->
+            <path d="M32,144 A78,78 0 0,1 188,144" fill="none" stroke="#ff4757" stroke-width="11"/>
+            <path d="M43,144 A67,67 0 0,1 177,144" fill="none" stroke="#ff9f1a" stroke-width="11"/>
+            <path d="M54,144 A56,56 0 0,1 166,144" fill="none" stroke="#ffd32a" stroke-width="11"/>
+            <path d="M65,144 A45,45 0 0,1 155,144" fill="none" stroke="#2ed573" stroke-width="11"/>
+            <path d="M76,144 A34,34 0 0,1 144,144" fill="none" stroke="#1e90ff" stroke-width="11"/>
+            <path d="M87,144 A23,23 0 0,1 133,144" fill="none" stroke="#8c52ff" stroke-width="11"/>
+            <!-- Clouds -->
+            <g fill="#ffffff">
+              <circle cx="42" cy="144" r="16"/><circle cx="58" cy="140" r="18"/><circle cx="72" cy="146" r="14"/>
+              <circle cx="148" cy="146" r="14"/><circle cx="164" cy="140" r="18"/><circle cx="180" cy="144" r="15"/>
+            </g>
+            <!-- Cozy Snowy Village Cottage -->
+            <rect x="88" y="138" width="44" height="34" rx="4" fill="#d92638"/>
+            <polygon points="80,140 110,114 140,140" fill="#ffffff" stroke="#b0c9e6" stroke-width="2"/>
+            <rect x="103" y="152" width="14" height="20" rx="3" fill="#ffca28"/>
+            <!-- Snow Ground -->
+            <path d="M26,172 Q110,158 194,172 A94,94 0 0,1 26,172 Z" fill="#ffffff"/>
+          </svg>`;
+        }
+        // S: Colorful Christmas Socks
+        return `
+        <svg viewBox="0 0 220 220" width="100%" height="100%" aria-label="Christmas Socks">
+          <circle cx="110" cy="110" r="98" fill="#eefcf3" stroke="#a5d6a7" stroke-width="4"/>
+          <!-- Left Sock (Red & Gold) -->
+          <g transform="translate(-14, 0) rotate(-8 90 120)">
+            <path d="M62,56 L104,56 L104,132 C104,158 84,172 60,168 C42,165 38,144 52,134 L62,126 Z" fill="#d92638" stroke="#a61626" stroke-width="3"/>
+            <rect x="56" y="46" width="54" height="22" rx="9" fill="#ffffff" stroke="#dce9f9" stroke-width="2"/>
+            <line x1="62" y1="88" x2="104" y2="88" stroke="#ffd54f" stroke-width="8"/>
+            <line x1="62" y1="112" x2="104" y2="112" stroke="#2ed573" stroke-width="8"/>
+            <circle cx="58" cy="150" r="10" fill="#ffd54f"/>
+          </g>
+          <!-- Right Sock (Green & Red) -->
+          <g transform="translate(18, 8) rotate(10 135 120)">
+            <path d="M114,56 L156,56 L156,126 L166,134 C180,144 176,165 158,168 C134,172 114,158 114,132 Z" fill="#1d8a4e" stroke="#136336" stroke-width="3"/>
+            <rect x="108" y="46" width="54" height="22" rx="9" fill="#ffffff" stroke="#dce9f9" stroke-width="2"/>
+            <line x1="114" y1="88" x2="156" y2="88" stroke="#ff4757" stroke-width="8"/>
+            <line x1="114" y1="112" x2="156" y2="112" stroke="#ffd54f" stroke-width="8"/>
+            <circle cx="160" cy="150" r="10" fill="#ff4757"/>
+          </g>
+        </svg>`;
+      }
+    };
+
+    /* =========================================================================
+       3. AUDIO ENGINE (WEB AUDIO CHRISTMAS MUSIC + SFX + STRICT LETTER SPEECH)
+       ========================================================================= */
+    const GameAudio = {
+      ctx: null,
+      musicGain: null,
+      sfxGain: null,
+      isUnlocked: false,
+      musicTimer: null,
+      noteIndex: 0,
+      isDucked: false,
+      duckResetTimer: null,
+      preferredVoice: null,
+
+      // Public-domain Christmas melodies [frequency Hz, duration in beats]
+      melodies: {
+        jingle: [
+          [659.25,1],[659.25,1],[659.25,2], [659.25,1],[659.25,1],[659.25,2],
+          [659.25,1],[783.99,1],[523.25,1.5],[587.33,0.5],[659.25,4],
+          [698.46,1],[698.46,1],[698.46,1.5],[698.46,0.5], [698.46,1],[659.25,1],[659.25,1],[659.25,1],
+          [659.25,1],[587.33,1],[587.33,1],[659.25,1], [587.33,2],[783.99,2]
+        ],
+        deck: [
+          [783.99,1.5],[698.46,0.5],[659.25,1],[587.33,1], [523.25,1],[587.33,1],[659.25,1],[523.25,1],
+          [587.33,0.5],[659.25,0.5],[698.46,0.5],[587.33,0.5],[659.25,1.5],[587.33,0.5], [523.25,1],[493.88,1],[523.25,2]
+        ],
+        wish: [
+          [392.00,1],[523.25,1],[523.25,0.5],[587.33,0.5],[523.25,0.5],[493.88,0.5], [440.00,1],[440.00,1],[440.00,1],
+          [587.33,1],[587.33,0.5],[659.25,0.5],[587.33,0.5],[523.25,0.5], [493.88,1],[392.00,1],[392.00,1],
+          [659.25,1],[659.25,0.5],[698.46,0.5],[659.25,0.5],[587.33,0.5], [523.25,1],[440.00,1],[392.00,0.5],[392.00,0.5],
+          [440.00,1],[587.33,1],[493.88,1],[523.25,2]
+        ]
+      },
+
+      initVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const pick = () => {
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices || !voices.length) return;
+          // Prefer clear, natural American English voices
+          const enUS = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en-us'));
+          const preferredNames = ['Google US English', 'Samantha', 'Aria', 'Jenny', 'Alex', 'Zira', 'Natural'];
+          for (const name of preferredNames) {
+            const match = enUS.find(v => v.name.includes(name));
+            if (match) { this.preferredVoice = match; return; }
+          }
+          this.preferredVoice = enUS[0] || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
+        };
+        pick();
+        window.speechSynthesis.onvoiceschanged = pick;
+      },
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+              this.musicGain = this.ctx.createGain();
+              this.sfxGain = this.ctx.createGain();
+              this.musicGain.connect(this.ctx.destination);
+              this.sfxGain.connect(this.ctx.destination);
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          this.isUnlocked = true;
+          this.applyVolumes();
+          if (State.settings.musicOn && !State.settings.masterMute) {
+            this.startMusic();
+          }
+          document.getElementById('audio-start-banner').classList.add('hidden');
+          App.updateAudioButton();
+        } catch (e) {
+          showToast('Audio could not start on this device.');
+        }
+      },
+
+      applyVolumes() {
+        if (!this.ctx || !this.musicGain) return;
+        const muted = State.settings.masterMute;
+        const baseMusic = (muted || !State.settings.musicOn) ? 0 : State.settings.musicVol * 0.25;
+        const targetMusic = this.isDucked ? baseMusic * 0.18 : baseMusic;
+        this.musicGain.gain.setTargetAtTime(targetMusic, this.ctx.currentTime, 0.08);
+        this.sfxGain.gain.setTargetAtTime((muted || !State.settings.sfxOn) ? 0 : 0.32, this.ctx.currentTime, 0.04);
+      },
+
+      startMusic() {
+        if (!this.isUnlocked || !this.ctx) return;
+        this.stopMusic();
+        const step = () => {
+          if (!this.isUnlocked || State.settings.masterMute || !State.settings.musicOn || App.isPaused) {
+            this.musicTimer = setTimeout(step, 400);
+            return;
+          }
+          const notes = this.melodies[State.settings.melody] || this.melodies.jingle;
+          const [freq, beats] = notes[this.noteIndex % notes.length];
+          this.noteIndex = (this.noteIndex + 1) % notes.length;
+          const durSec = beats * 0.34;
+          this.playBellNote(freq, durSec);
+          this.musicTimer = setTimeout(step, durSec * 1000);
+        };
+        step();
+      },
+
+      stopMusic() {
+        if (this.musicTimer) {
+          clearTimeout(this.musicTimer);
+          this.musicTimer = null;
+        }
+      },
+
+      playBellNote(freq, dur) {
+        if (!this.ctx || !this.musicGain) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const overtone = this.ctx.createOscillator();
+        const env = this.ctx.createGain();
+        osc.type = 'triangle';
+        overtone.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.frequency.setValueAtTime(freq * 2, now);
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.exponentialRampToValueAtTime(0.55, now + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.95);
+        osc.connect(env);
+        overtone.connect(env);
+        env.connect(this.musicGain);
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + dur);
+        overtone.stop(now + dur);
+      },
+
+      playTone(freq, dur, type = 'sine', delay = 0) {
+        if (!this.isUnlocked || !this.ctx || State.settings.masterMute || !State.settings.sfxOn) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(this.sfxGain);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+
+      playCorrect() {
+        this.playTone(523.25, 0.14, 'triangle', 0);
+        this.playTone(659.25, 0.14, 'triangle', 0.08);
+        this.playTone(783.99, 0.22, 'triangle', 0.16);
+        this.playTone(1046.5, 0.30, 'sine', 0.24);
+      },
+
+      playGentleWrong() {
+        // Soft, friendly wooden tap - never harsh or punishing
+        this.playTone(310, 0.12, 'sine', 0);
+        this.playTone(270, 0.16, 'sine', 0.1);
+      },
+
+      playPop() {
+        this.playTone(620, 0.09, 'sine', 0);
+        this.playTone(880, 0.1, 'triangle', 0.05);
+      },
+
+      playCelebration() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        fanfare.forEach((f, i) => this.playTone(f, 0.22, 'triangle', i * 0.11));
+      },
+
+      /**
+       * STRICT LETTER-NAME PRONUNCIATION ONLY:
+       * Pronounces ONLY the English letter name: Q (/kjuː/), R (/ɑɹ/), S (/ɛs/).
+       * Uppercase and lowercase produce the exact same letter-name utterance.
+       * Never speaks vocabulary words, phonics sounds, or sentences.
+       */
+      speakLetter(rawLetter) {
+        if (!rawLetter) return;
+        const letter = String(rawLetter).trim().toUpperCase();
+        if (!['Q', 'R', 'S'].includes(letter)) return;
+        if (State.settings.masterMute) return;
+
+        if (!('speechSynthesis' in window)) {
+          showToast(`Letter ${letter}: Speech synthesis is unavailable on this browser.`);
+          return;
+        }
+
+        try {
+          // Prevent overlapping speech
+          window.speechSynthesis.cancel();
+
+          // Duck background music during pronunciation
+          this.isDucked = true;
+          this.applyVolumes();
+          clearTimeout(this.duckResetTimer);
+          this.duckResetTimer = setTimeout(() => {
+            this.isDucked = false;
+            this.applyVolumes();
+          }, 1500);
+
+          const utter = new SpeechSynthesisUtterance(letter);
+          utter.lang = 'en-US';
+          if (this.preferredVoice) utter.voice = this.preferredVoice;
+          utter.rate = 0.85;
+          utter.pitch = 1.04;
+          utter.volume = State.settings.voiceVol;
+
+          utter.onend = () => {
+            this.isDucked = false;
+            this.applyVolumes();
+          };
+          utter.onerror = () => {
+            this.isDucked = false;
+            this.applyVolumes();
+            showToast(`Voice playback unavailable offline for letter "${letter}".`);
+          };
+
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          this.isDucked = false;
+          this.applyVolumes();
+          showToast(`Unable to pronounce letter "${letter}" on this device.`);
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. UI EFFECTS, REWARDS, TOASTS & DIALOGS
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function spawnSparkles(x, y, emoji = '⭐') {
+      const icons = [emoji, '✨', '🌟', '❄️'];
+      for (let i = 0; i < 6; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle-burst';
+        sp.textContent = icons[i % icons.length];
+        sp.style.left = (x + (Math.random() - 0.5) * 80) + 'px';
+        sp.style.top = (y + (Math.random() - 0.5) * 60) + 'px';
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 880);
+      }
+    }
+
+    function awardReward(type = 'stars', letter = null, x = window.innerWidth / 2, y = window.innerHeight / 2) {
+      const map = { stars: '⭐', candy: '🍬', cookies: '🍪', ornaments: '🎄', presents: '🎁' };
+      State.rewards[type] = (State.rewards[type] || 0) + 1;
+      if (letter && State.stats[letter.toUpperCase()]) {
+        const L = letter.toUpperCase();
+        State.stats[L].correct++;
+        State.stats[L].attempts++;
+      }
+      if (State.settings.teamMode) {
+        const t = State.teams.active;
+        State.teams.scores[t] = (State.teams.scores[t] || 0) + 1;
+      }
+      saveState();
+      App.renderRewards();
+      spawnSparkles(x, y, map[type] || '⭐');
+    }
+
+    function recordAttempt(letter) {
+      if (letter && State.stats[letter.toUpperCase()]) {
+        State.stats[letter.toUpperCase()].attempts++;
+        saveState();
+      }
+    }
+
+    const Dialog = {
+      open(title, html) {
+        document.getElementById('dialog-title').textContent = title;
+        document.getElementById('dialog-body').innerHTML = html;
+        document.getElementById('modal-dialog').classList.add('open');
+      },
+      close() {
+        document.getElementById('modal-dialog').classList.remove('open');
+      }
+    };
+
+    const Celebration = {
+      confettiFrame: null,
+      particles: [],
+      show(message, onReplay) {
+        State.stats.completedGames++;
+        saveState();
+        GameAudio.playCelebration();
+        document.getElementById('celeb-santa-svg').innerHTML = SVGs.santa(true);
+        document.getElementById('celeb-reward-text').textContent = message;
+        document.getElementById('celeb-replay-btn').onclick = () => {
+          this.close();
+          if (onReplay) onReplay();
+        };
+        document.getElementById('modal-celebration').classList.add('open');
+        this.startConfetti();
+      },
+      close() {
+        document.getElementById('modal-celebration').classList.remove('open');
+        this.stopConfetti();
+      },
+      startConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#ff4757', '#ffd32a', '#2ed573', '#1e90ff', '#a46bf5', '#ffffff'];
+        this.particles = Array.from({ length: 110 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          w: 8 + Math.random() * 8,
+          h: 6 + Math.random() * 6,
+          vy: 2.5 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 8,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        const loop = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of this.particles) {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+            if (p.y > canvas.height + 20) p.y = -20;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+          this.confettiFrame = requestAnimationFrame(loop);
+        };
+        loop();
+      },
+      stopConfetti() {
+        cancelAnimationFrame(this.confettiFrame);
+        const canvas = document.getElementById('confetti-canvas');
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    /* =========================================================================
+       5. ACTIVITY 1: SANTA'S LETTER SURPRISE
+       ========================================================================= */
+    const SurpriseGame = {
+      order: ['Q', 'R', 'S'],
+      idx: 0,
+      init() {
+        this.order = getActiveLetters();
+        this.idx = 0;
+        document.getElementById('surprise-santa-svg').innerHTML = SVGs.santa(true);
+        document.getElementById('surprise-santa-tap').onclick = () => {
+          GameAudio.playPop();
+          this.render(true);
+          GameAudio.speakLetter(this.order[this.idx]);
+        };
+        document.getElementById('surprise-speak-btn').onclick = () => {
+          GameAudio.speakLetter(this.order[this.idx]);
+        };
+        document.getElementById('surprise-prev').onclick = () => {
+          this.idx = (this.idx - 1 + this.order.length) % this.order.length;
+          this.render(true);
+          GameAudio.speakLetter(this.order[this.idx]);
+        };
+        document.getElementById('surprise-next').onclick = () => {
+          this.idx = (this.idx + 1) % this.order.length;
+          this.render(true);
+          GameAudio.speakLetter(this.order[this.idx]);
+        };
+        document.getElementById('surprise-shuffle').onclick = () => {
+          this.order = shuffleArr(getActiveLetters());
+          this.idx = 0;
+          GameAudio.playPop();
+          this.render(true);
+        };
+        this.render(false);
+      },
+      render(animate = true) {
+        const L = this.order[this.idx] || 'Q';
+        const data = CURRICULUM[L];
+        const card = document.getElementById('surprise-letter-card');
+        if (animate) {
+          card.style.animation = 'none';
+          void card.offsetWidth;
+          card.style.animation = '';
+        }
+        document.getElementById('surprise-big-letter').innerHTML = `${data.upper}<span class="lower">${data.lower}</span>`;
+        document.getElementById('surprise-vocab-svg').innerHTML = SVGs.vocab(L);
+        document.getElementById('surprise-vocab-word').innerHTML = `<span class="first-char">${data.word[0]}</span>${data.word.slice(1)}`;
+        document.getElementById('surprise-vocab-zh').textContent = data.zh;
+        document.getElementById('surprise-counter').textContent = `${this.idx + 1} / ${this.order.length}`;
+      }
+    };
+
+    /* =========================================================================
+       6. ACTIVITY 2: RAINING CHRISTMAS LETTERS
+       ========================================================================= */
+    const RainGame = {
+      difficulty: 'easy',
+      score: 0,
+      goal: 10,
+      timeLeft: 60,
+      target: 'Q',
+      items: [],
+      running: false,
+      lastFrame: 0,
+      spawnAcc: 0,
+      rafId: null,
+      timerId: null,
+
+      init() {
+        this.difficulty = State.settings.difficulty || 'easy';
+        document.getElementById('rain-santa-mini').innerHTML = SVGs.santa(false);
+        document.querySelectorAll('[data-rain-diff]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.rainDiff === this.difficulty);
+          btn.onclick = () => {
+            this.difficulty = btn.dataset.rainDiff;
+            document.querySelectorAll('[data-rain-diff]').forEach(b => b.classList.toggle('active', b === btn));
+            this.start();
+          };
+        });
+        document.getElementById('rain-replay').onclick = () => this.start();
+        document.getElementById('rain-speak-btn').onclick = () => GameAudio.speakLetter(this.target);
+        this.start();
+      },
+
+      stop() {
+        this.running = false;
+        cancelAnimationFrame(this.rafId);
+        clearInterval(this.timerId);
+        this.clearItems();
+      },
+
+      clearItems() {
+        this.items.forEach(it => it.el.remove());
+        this.items = [];
+      },
+
+      pickNewTarget() {
+        const active = getActiveLetters();
+        const base = active[Math.floor(Math.random() * active.length)];
+        if (this.difficulty === 'easy') {
+          this.target = base.toUpperCase();
+        } else {
+          this.target = Math.random() < 0.5 ? base.toUpperCase() : base.toLowerCase();
+        }
+        document.getElementById('rain-target-letter').textContent = this.target;
+        GameAudio.speakLetter(this.target);
+      },
+
+      start() {
+        this.stop();
+        this.score = 0;
+        this.goal = this.difficulty === 'hard' ? 12 : 10;
+        this.timeLeft = Number(State.settings.rainTimer) || 60;
+        this.spawnAcc = 0;
+        this.updateHUD();
+        this.pickNewTarget();
+        this.running = true;
+        this.lastFrame = performance.now();
+
+        this.timerId = setInterval(() => {
+          if (!this.running || App.isPaused) return;
+          this.timeLeft--;
+          this.updateHUD();
+          if (this.timeLeft <= 0) {
+            this.stop();
+            Celebration.show(`Awesome catching! You caught ${this.score} Christmas letters! ⭐`, () => this.start());
+          }
+        }, 1000);
+
+        const loop = (now) => {
+          if (!this.running) return;
+          const dt = Math.min((now - this.lastFrame) / 1000, 0.08);
+          this.lastFrame = now;
+          if (!App.isPaused) {
+            this.update(dt);
+          }
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+      },
+
+      updateHUD() {
+        document.getElementById('rain-score').textContent = this.score;
+        document.getElementById('rain-timer').textContent = this.timeLeft;
+        document.getElementById('rain-progress').style.width = Math.min(100, (this.score / this.goal) * 100) + '%';
+      },
+
+      spawnLetter() {
+        const stage = document.getElementById('rain-stage');
+        const w = stage.clientWidth || 800;
+        const poolBase = ['Q', 'R', 'S'];
+        const isTarget = Math.random() < 0.45;
+        let char = this.target;
+        if (!isTarget) {
+          const others = poolBase.filter(c => c !== this.target.toUpperCase());
+          const pick = others[Math.floor(Math.random() * others.length)] || 'Q';
+          char = this.difficulty === 'easy' ? pick : (Math.random() < 0.5 ? pick : pick.toLowerCase());
+        }
+
+        const el = document.createElement('button');
+        el.className = 'falling-item';
+        if (State.settings.showHints && char === this.target) el.classList.add('answer-hint');
+        el.textContent = char;
+        const x = 30 + Math.random() * Math.max(80, w - 140);
+        el.style.left = x + 'px';
+        el.style.top = '-95px';
+
+        const baseSpeed = this.difficulty === 'easy' ? 75 : (this.difficulty === 'medium' ? 105 : 145);
+        const speed = baseSpeed * (State.settings.rainSpeed || 1) * (0.85 + Math.random() * 0.35);
+
+        const item = { el, char, x, y: -95, speed, wobble: Math.random() * Math.PI * 2, caught: false };
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (App.isPaused || item.caught) return;
+          const rect = el.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+
+          if (item.char === this.target) {
+            item.caught = true;
+            el.classList.add('caught-pop');
+            GameAudio.playCorrect();
+            GameAudio.speakLetter(item.char);
+            this.score++;
+            awardReward('stars', item.char, cx, cy);
+            this.updateHUD();
+            setTimeout(() => el.remove(), 350);
+            if (this.score >= this.goal) {
+              this.stop();
+              Celebration.show(`You caught all ${this.goal} magical letters! ⭐`, () => this.start());
+            } else if (this.score % 3 === 0) {
+              this.pickNewTarget();
+            }
+          } else {
+            recordAttempt(this.target);
+            GameAudio.playGentleWrong();
+            el.classList.remove('shake-wrong');
+            void el.offsetWidth;
+            el.classList.add('shake-wrong');
+          }
+        });
+
+        stage.appendChild(el);
+        this.items.push(item);
+      },
+
+      update(dt) {
+        const stage = document.getElementById('rain-stage');
+        const h = stage.clientHeight || 460;
+        const spawnInterval = this.difficulty === 'hard' ? 0.95 : (this.difficulty === 'medium' ? 1.2 : 1.45);
+        this.spawnAcc += dt;
+        if (this.spawnAcc >= spawnInterval && this.items.length < 9) {
+          this.spawnAcc = 0;
+          this.spawnLetter();
+        }
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          if (it.caught) { this.items.splice(i, 1); continue; }
+          it.y += it.speed * dt;
+          it.wobble += dt * 2.2;
+          const dx = Math.sin(it.wobble) * 16;
+          it.el.style.top = it.y + 'px';
+          it.el.style.left = (it.x + dx) + 'px';
+          if (it.y > h + 20) {
+            it.el.remove();
+            this.items.splice(i, 1);
+          }
+        }
+      }
+    };
+
+    /* =========================================================================
+       7. ACTIVITY 3: CHRISTMAS MEMORY GAME
+       ========================================================================= */
+    const MemoryGame = {
+      mode: 'A',
+      cards: [],
+      flipped: [],
+      matchedCount: 0,
+      totalPairs: 3,
+      tries: 0,
+      locked: false,
+
+      init() {
+        document.querySelectorAll('[data-mem-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.memMode === this.mode);
+          btn.onclick = () => {
+            this.mode = btn.dataset.memMode;
+            document.querySelectorAll('[data-mem-mode]').forEach(b => b.classList.toggle('active', b === btn));
+            this.start();
+          };
+        });
+        document.getElementById('mem-replay').onclick = () => this.start();
+        this.start();
+      },
+
+      start() {
+        const letters = getActiveLetters();
+        const deck = [];
+        if (this.mode === 'A') {
+          letters.forEach(L => {
+            deck.push({ pairId: L, kind: 'upper', text: L, letter: L });
+            deck.push({ pairId: L, kind: 'lower', text: L.toLowerCase(), letter: L });
+          });
+        } else if (this.mode === 'B') {
+          letters.forEach(L => {
+            deck.push({ pairId: L, kind: 'upper', text: L, letter: L });
+            deck.push({ pairId: L, kind: 'pic', text: CURRICULUM[L].word, letter: L });
+          });
+        } else {
+          // Mode C: Mixed Challenge (uppercase-lowercase + letter-picture pairs)
+          letters.forEach(L => {
+            deck.push({ pairId: L + '_ul', kind: 'upper', text: L, letter: L });
+            deck.push({ pairId: L + '_ul', kind: 'lower', text: L.toLowerCase(), letter: L });
+            deck.push({ pairId: L + '_lp', kind: 'lower', text: L.toLowerCase(), letter: L });
+            deck.push({ pairId: L + '_lp', kind: 'pic', text: CURRICULUM[L].word, letter: L });
+          });
+        }
+
+        this.cards = shuffleArr(deck);
+        this.flipped = [];
+        this.matchedCount = 0;
+        this.totalPairs = deck.length / 2;
+        this.tries = 0;
+        this.locked = false;
+        this.render();
+      },
+
+      render() {
+        document.getElementById('mem-pairs').textContent = this.matchedCount;
+        document.getElementById('mem-total').textContent = this.totalPairs;
+        document.getElementById('mem-tries').textContent = this.tries;
+
+        const grid = document.getElementById('memory-grid');
+        grid.className = 'memory-grid' + (this.cards.length > 6 ? ' cols-4' : '');
+        grid.innerHTML = '';
+
+        this.cards.forEach((card, idx) => {
+          const el = document.createElement('div');
+          el.className = 'mem-card';
+          el.dataset.idx = idx;
+          let backContent = '';
+          if (card.kind === 'pic') {
+            backContent = `<div class="mem-pic-wrap">${SVGs.vocab(card.letter)}</div><div class="mem-pic-label">${card.text}</div>`;
+          } else {
+            backContent = `<div class="mem-letter ${card.kind === 'lower' ? 'lower' : ''}">${card.text}</div>`;
+          }
+          el.innerHTML = `
+            <div class="mem-inner">
+              <div class="mem-face mem-front">
+                <div class="mem-front-bow">🎀</div>
+                ${State.settings.showHints ? `<div style="position:absolute;bottom:6px;z-index:3;background:#fff;color:#172540;padding:1px 7px;border-radius:8px;font-size:0.75rem;font-weight:900;">${card.letter}</div>` : ''}
+              </div>
+              <div class="mem-face mem-back">${backContent}</div>
+            </div>`;
+          el.onclick = () => this.flipCard(idx, el);
+          grid.appendChild(el);
+        });
+      },
+
+      flipCard(idx, el) {
+        if (this.locked || App.isPaused) return;
+        if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+
+        el.classList.add('flipped');
+        GameAudio.playPop();
+        const card = this.cards[idx];
+        if (card.kind !== 'pic') GameAudio.speakLetter(card.letter);
+
+        this.flipped.push({ idx, el, card });
+        if (this.flipped.length === 2) {
+          this.tries++;
+          document.getElementById('mem-tries').textContent = this.tries;
+          const [a, b] = this.flipped;
+          // In Mode C, allow matching any two cards of the SAME letter if they aren't identical duplicates, OR matching pairId
+          const isMatch = (a.card.pairId === b.card.pairId) || (this.mode === 'C' && a.card.letter === b.card.letter && a.card.kind !== b.card.kind);
+
+          if (isMatch) {
+            a.el.classList.add('matched');
+            b.el.classList.add('matched');
+            this.matchedCount++;
+            document.getElementById('mem-pairs').textContent = this.matchedCount;
+            GameAudio.playCorrect();
+            GameAudio.speakLetter(a.card.letter);
+            const rect = b.el.getBoundingClientRect();
+            awardReward('candy', a.card.letter, rect.left + rect.width / 2, rect.top + rect.height / 2);
+            this.flipped = [];
+
+            if (this.matchedCount >= this.totalPairs) {
+              setTimeout(() => {
+                Celebration.show(`You matched all ${this.totalPairs} Christmas present pairs! 🍬`, () => this.start());
+              }, 550);
+            }
+          } else {
+            this.locked = true;
+            recordAttempt(a.card.letter);
+            setTimeout(() => {
+              GameAudio.playGentleWrong();
+              a.el.classList.remove('flipped');
+              b.el.classList.remove('flipped');
+              this.flipped = [];
+              this.locked = false;
+            }, 950);
+          }
+        }
+      }
+    };
+
+    /* =========================================================================
+       8. ACTIVITY 4: WRITE THE LETTER IN THE SNOW (STROKES, DEMO & TRACING)
+       ========================================================================= */
+    // Normalized 0..100 stroke definitions for Q, R, S, q, r, s
+    const LETTER_STROKES = {
+      Q: [
+        [[50,18],[32,22],[22,36],[20,54],[26,72],[40,82],[56,82],[72,72],[78,54],[76,36],[66,22],[50,18]],
+        [[54,64],[78,86]]
+      ],
+      R: [
+        [[28,18],[28,84]],
+        [[28,18],[56,18],[70,26],[70,40],[56,50],[28,50]],
+        [[46,50],[72,84]]
+      ],
+      S: [
+        [[70,26],[58,18],[40,18],[28,28],[30,42],[48,50],[66,58],[70,72],[56,84],[36,84],[24,74]]
+      ],
+      q: [
+        [[64,46],[50,38],[34,42],[28,56],[34,70],[50,74],[64,66]],
+        [[64,38],[64,92],[74,86]]
+      ],
+      r: [
+        [[36,38],[36,82]],
+        [[36,52],[46,40],[62,38],[70,46]]
+      ],
+      s: [
+        [[64,44],[52,38],[38,40],[34,50],[46,58],[62,64],[64,74],[52,82],[36,80],[30,74]]
+      ]
+    };
+
+    const WriteGame = {
+      letters: ['Q', 'R', 'S', 'q', 'r', 's'],
+      current: 'Q',
+      mode: 'watch', // 'watch' | 'trace' | 'write'
+      showGuide: true,
+      strokes: [],
+      currentStroke: null,
+      drawing: false,
+      animFrame: null,
+      animProgress: 0,
+      tracedCheckpoints: new Set(),
+      rewardedThisLetter: false,
+
+      init() {
+        const active = getActiveLetters();
+        this.letters = [...active, ...active.map(l => l.toLowerCase())];
+        if (!this.letters.includes(this.current)) this.current = this.letters[0];
+
+        this.buildPicker();
+        document.querySelectorAll('[data-write-mode]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.writeMode === this.mode);
+          btn.onclick = () => {
+            this.mode = btn.dataset.writeMode;
+            document.querySelectorAll('[data-write-mode]').forEach(b => b.classList.toggle('active', b === btn));
+            this.setupMode();
+          };
+        });
+
+        document.getElementById('write-speak-btn').onclick = () => GameAudio.speakLetter(this.current);
+        document.getElementById('write-replay-anim').onclick = () => this.startDemo();
+        document.getElementById('write-toggle-guide').onclick = () => {
+          this.showGuide = !this.showGuide;
+          this.redraw();
+        };
+        document.getElementById('write-undo').onclick = () => {
+          this.strokes.pop();
+          this.redraw();
+        };
+        document.getElementById('write-clear').onclick = () => {
+          this.strokes = [];
+          this.tracedCheckpoints.clear();
+          this.rewardedThisLetter = false;
+          this.redraw();
+        };
+        document.getElementById('write-next-letter').onclick = () => {
+          const i = (this.letters.indexOf(this.current) + 1) % this.letters.length;
+          this.selectLetter(this.letters[i]);
+        };
+
+        this.bindCanvas();
+        this.resizeCanvas();
+        this.setupMode();
+      },
+
+      buildPicker() {
+        const picker = document.getElementById('write-letter-picker');
+        picker.innerHTML = '';
+        this.letters.forEach(L => {
+          const b = document.createElement('button');
+          b.className = 'letter-pick-btn' + (L === this.current ? ' active' : '');
+          b.textContent = L;
+          b.onclick = () => this.selectLetter(L);
+          picker.appendChild(b);
+        });
+      },
+
+      selectLetter(L) {
+        this.current = L;
+        this.strokes = [];
+        this.tracedCheckpoints.clear();
+        this.rewardedThisLetter = false;
+        this.buildPicker();
+        GameAudio.speakLetter(L);
+        this.setupMode();
+      },
+
+      setupMode() {
+        cancelAnimationFrame(this.animFrame);
+        this.strokes = [];
+        this.tracedCheckpoints.clear();
+        this.rewardedThisLetter = false;
+        const fb = document.getElementById('write-feedback');
+        if (this.mode === 'watch') {
+          this.showGuide = true;
+          fb.textContent = `Watch how to write ${this.current}!`;
+          this.startDemo();
+        } else if (this.mode === 'trace') {
+          this.showGuide = true;
+          fb.textContent = `Trace the dotted letter ${this.current} in the snow!`;
+          this.redraw();
+        } else {
+          this.showGuide = false;
+          fb.textContent = `Write ${this.current} on your own! Tap "Show Guide" to check.`;
+          this.redraw();
+        }
+      },
+
+      resizeCanvas() {
+        const wrap = document.getElementById('write-canvas-wrap');
+        const canvas = document.getElementById('snow-canvas');
+        if (!wrap || !canvas) return;
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        this.redraw();
+      },
+
+      toCanvasPt(nx, ny) {
+        const canvas = document.getElementById('snow-canvas');
+        const size = Math.min(canvas.width, canvas.height) * 0.86;
+        const ox = (canvas.width - size) / 2;
+        const oy = (canvas.height - size) / 2 + 12;
+        return { x: ox + (nx / 100) * size, y: oy + (ny / 100) * size, size };
+      },
+
+      bindCanvas() {
+        const canvas = document.getElementById('snow-canvas');
+        if (canvas.dataset.bound) return;
+        canvas.dataset.bound = '1';
+
+        const getPt = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (this.mode === 'watch' || App.isPaused) return;
+          canvas.setPointerCapture(e.pointerId);
+          this.drawing = true;
+          const pt = getPt(e);
+          this.currentStroke = [pt];
+          this.strokes.push(this.currentStroke);
+          this.checkTracePoint(pt);
+          this.redraw();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!this.drawing || !this.currentStroke) return;
+          const pt = getPt(e);
+          this.currentStroke.push(pt);
+          this.checkTracePoint(pt);
+          this.redraw();
+        });
+
+        const endDraw = () => {
+          if (!this.drawing) return;
+          this.drawing = false;
+          this.currentStroke = null;
+          if (this.mode === 'write' && this.strokes.length >= 1) {
+            document.getElementById('write-feedback').textContent = `Nice practice! Compare your ${this.current} with "Show Guide". ❄️`;
+          }
+        };
+        canvas.addEventListener('pointerup', endDraw);
+        canvas.addEventListener('pointercancel', endDraw);
+      },
+
+      checkTracePoint(pt) {
+        if (this.mode !== 'trace') return;
+        const defs = LETTER_STROKES[this.current];
+        let totalPts = 0;
+        defs.forEach((stroke, sIdx) => {
+          stroke.forEach(([nx, ny], pIdx) => {
+            totalPts++;
+            const c = this.toCanvasPt(nx, ny);
+            const dist = Math.hypot(pt.x - c.x, pt.y - c.y);
+            // Generous forgiving radius for Grade 2 touchscreen tracing
+            if (dist < c.size * 0.12) {
+              this.tracedCheckpoints.add(`${sIdx}-${pIdx}`);
+            }
+          });
+        });
+
+        const ratio = this.tracedCheckpoints.size / Math.max(1, totalPts);
+        if (ratio >= 0.72 && !this.rewardedThisLetter) {
+          this.rewardedThisLetter = true;
+          GameAudio.playCorrect();
+          GameAudio.speakLetter(this.current);
+          document.getElementById('write-feedback').textContent = `Great tracing of ${this.current}! ⭐`;
+          const canvas = document.getElementById('snow-canvas');
+          const rect = canvas.getBoundingClientRect();
+          awardReward('cookies', this.current, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      },
+
+      startDemo() {
+        cancelAnimationFrame(this.animFrame);
+        this.animProgress = 0;
+        const step = () => {
+          if (App.currentScreen !== 'write') return;
+          if (!App.isPaused) this.animProgress += 0.012;
+          this.redraw(this.animProgress);
+          if (this.animProgress < 1.15) {
+            this.animFrame = requestAnimationFrame(step);
+          } else {
+            this.redraw(1);
+          }
+        };
+        this.animFrame = requestAnimationFrame(step);
+      },
+
+      redraw(demoT = null) {
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Handwriting guidelines (top, middle dashed, baseline)
+        const topY = this.toCanvasPt(0, 18).y;
+        const midY = this.toCanvasPt(0, 42).y;
+        const baseY = this.toCanvasPt(0, 84).y;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(37, 137, 245, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(24, topY); ctx.lineTo(w - 24, topY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(24, baseY); ctx.lineTo(w - 24, baseY); ctx.stroke();
+        ctx.setLineDash([10, 10]);
+        ctx.beginPath(); ctx.moveTo(24, midY); ctx.lineTo(w - 24, midY); ctx.stroke();
+        ctx.restore();
+
+        const defs = LETTER_STROKES[this.current];
+
+        // Dotted Guide + Numbered Starting Points + Directional Arrows
+        if (this.showGuide) {
+          defs.forEach((stroke, sIdx) => {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(23, 37, 64, 0.24)';
+            ctx.lineWidth = Math.max(12, Math.min(w, h) * 0.045);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.setLineDash([2, 22]);
+            ctx.beginPath();
+            stroke.forEach(([nx, ny], i) => {
+              const p = this.toCanvasPt(nx, ny);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+
+            // Directional Arrow on first segment
+            if (stroke.length >= 2) {
+              const p0 = this.toCanvasPt(stroke[0][0], stroke[0][1]);
+              const p1 = this.toCanvasPt(stroke[1][0], stroke[1][1]);
+              const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+              const mx = p0.x + Math.cos(ang) * 32;
+              const my = p0.y + Math.sin(ang) * 32;
+              ctx.save();
+              ctx.fillStyle = '#1d8a4e';
+              ctx.translate(mx, my);
+              ctx.rotate(ang);
+              ctx.beginPath();
+              ctx.moveTo(10, 0); ctx.lineTo(-8, -7); ctx.lineTo(-8, 7); ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+
+              // Numbered starting point badge
+              ctx.save();
+              ctx.fillStyle = '#d92638';
+              ctx.beginPath();
+              ctx.arc(p0.x, p0.y, 15, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 16px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(sIdx + 1), p0.x, p0.y + 1);
+              ctx.restore();
+            }
+          });
+        }
+
+        // Animated Stroke-Order Demonstration
+        if (demoT !== null && this.mode === 'watch') {
+          const totalStrokes = defs.length;
+          const clamped = Math.min(1, demoT);
+          const scaled = clamped * totalStrokes;
+          defs.forEach((stroke, sIdx) => {
+            const localT = Math.max(0, Math.min(1, scaled - sIdx));
+            if (localT <= 0) return;
+            const segCount = stroke.length - 1;
+            const exactSeg = localT * segCount;
+            const fullSegs = Math.floor(exactSeg);
+            const frac = exactSeg - fullSegs;
+
+            ctx.save();
+            ctx.strokeStyle = '#d92638';
+            ctx.lineWidth = Math.max(14, Math.min(w, h) * 0.048);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            let tip = this.toCanvasPt(stroke[0][0], stroke[0][1]);
+            ctx.moveTo(tip.x, tip.y);
+            for (let i = 1; i <= fullSegs && i < stroke.length; i++) {
+              tip = this.toCanvasPt(stroke[i][0], stroke[i][1]);
+              ctx.lineTo(tip.x, tip.y);
+            }
+            if (fullSegs < segCount) {
+              const a = this.toCanvasPt(stroke[fullSegs][0], stroke[fullSegs][1]);
+              const b = this.toCanvasPt(stroke[fullSegs + 1][0], stroke[fullSegs + 1][1]);
+              tip = { x: a.x + (b.x - a.x) * frac, y: a.y + (b.y - a.y) * frac };
+              ctx.lineTo(tip.x, tip.y);
+            }
+            ctx.stroke();
+            // Magic sparkle tip
+            if (localT < 1) {
+              ctx.fillStyle = '#ffca28';
+              ctx.beginPath();
+              ctx.arc(tip.x, tip.y, 13, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          });
+        }
+
+        // Student's Snow-Sparkle Strokes
+        this.strokes.forEach(stroke => {
+          if (stroke.length < 1) return;
+          ctx.save();
+          ctx.strokeStyle = '#2589f5';
+          ctx.shadowColor = '#7ec8ff';
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = Math.max(14, Math.min(w, h) * 0.045);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(stroke[0].x, stroke[0].y);
+          for (let i = 1; i < stroke.length; i++) ctx.lineTo(stroke[i].x, stroke[i].y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+    };
+
+    /* =========================================================================
+       9. ACTIVITY 5: FILL SANTA'S MAGICAL BAG (DRAG-AND-DROP + TAP)
+       ========================================================================= */
+    const BagGame = {
+      round: 0,
+      totalRounds: 8,
+      currentQ: null,
+      locked: false,
+
+      init() {
+        document.getElementById('bag-santa-svg').innerHTML = SVGs.santa(true);
+        document.getElementById('bag-replay').onclick = () => this.start();
+        this.start();
+      },
+
+      start() {
+        this.round = 0;
+        this.locked = false;
+        this.nextQuestion();
+      },
+
+      nextQuestion() {
+        if (this.round >= this.totalRounds) {
+          Celebration.show(`You filled Santa's bag with ${this.totalRounds} magical presents! 🎁`, () => this.start());
+          return;
+        }
+        document.getElementById('bag-progress').textContent = this.round;
+        const active = getActiveLetters();
+        const target = active[Math.floor(Math.random() * active.length)];
+        const types = ['pic', 'case', 'missing', 'listen'];
+        const type = types[this.round % types.length];
+
+        let choices = ['Q', 'R', 'S'];
+        let answer = target;
+        let promptTitle = '';
+        let visualHtml = '';
+
+        if (type === 'pic') {
+          promptTitle = 'Which letter starts this picture?';
+          visualHtml = `<div style="width:140px;height:140px;">${SVGs.vocab(target)}</div>`;
+        } else if (type === 'case') {
+          const askLower = Math.random() < 0.5;
+          promptTitle = askLower ? 'Find the matching lowercase letter!' : 'Find the matching uppercase letter!';
+          visualHtml = `<div class="bag-prompt-big" style="color:var(--red);">${askLower ? target : target.toLowerCase()}</div>`;
+          choices = askLower ? ['q', 'r', 's'] : ['Q', 'R', 'S'];
+          answer = askLower ? target.toLowerCase() : target;
+        } else if (type === 'missing') {
+          promptTitle = 'Find the missing first letter!';
+          visualHtml = `<div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:92px;height:92px;">${SVGs.vocab(target)}</div>
+            <div class="bag-prompt-big">${CURRICULUM[target].missing}</div>
+          </div>`;
+        } else {
+          promptTitle = 'Listen and choose the right letter!';
+          visualHtml = `<button class="btn btn-lg btn-blue" onclick="GameAudio.speakLetter('${target}')">🔊 Listen Again</button>`;
+          setTimeout(() => GameAudio.speakLetter(target), 220);
+        }
+
+        this.currentQ = { target, answer, type };
+        document.getElementById('bag-prompt-title').textContent = promptTitle;
+        document.getElementById('bag-prompt-visual').innerHTML = visualHtml;
+
+        const choicesWrap = document.getElementById('bag-choices');
+        choicesWrap.innerHTML = '';
+        shuffleArr(choices).forEach((ch, idx) => {
+          const el = document.createElement('div');
+          el.className = `present-choice c${idx % 3}`;
+          if (State.settings.showHints && ch === answer) el.classList.add('answer-hint');
+          el.innerHTML = `<span class="bow-top">🎀</span><span>${ch}</span>`;
+          this.attachDragOrTap(el, ch);
+          choicesWrap.appendChild(el);
+        });
+      },
+
+      attachDragOrTap(el, ch) {
+        let startX = 0, startY = 0, moved = false;
+        const dropZone = document.getElementById('bag-drop-zone');
+
+        el.addEventListener('pointerdown', (e) => {
+          if (this.locked || App.isPaused) return;
+          el.setPointerCapture(e.pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          moved = false;
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!el.hasPointerCapture(e.pointerId)) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+            moved = true;
+            el.classList.add('dragging');
+            el.style.left = (e.clientX - el.offsetWidth / 2) + 'px';
+            el.style.top = (e.clientY - el.offsetHeight / 2) + 'px';
+            const r = dropZone.getBoundingClientRect();
+            const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+            dropZone.classList.toggle('drag-over', over);
+          }
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+          dropZone.classList.remove('drag-over');
+          const r = dropZone.getBoundingClientRect();
+          const droppedInBag = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+          el.classList.remove('dragging');
+          el.style.left = '';
+          el.style.top = '';
+
+          if (!moved || droppedInBag) {
+            this.handleChoice(ch, el);
+          }
+        });
+      },
+
+      handleChoice(ch, el) {
+        if (this.locked) return;
+        const dropZone = document.getElementById('bag-drop-zone');
+        const zr = dropZone.getBoundingClientRect();
+
+        if (ch === this.currentQ.answer) {
+          this.locked = true;
+          GameAudio.playCorrect();
+          GameAudio.speakLetter(ch);
+          awardReward('presents', ch, zr.left + zr.width / 2, zr.top + zr.height / 2);
+          el.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+          el.style.transform = 'scale(0.3) translateY(-100px)';
+          el.style.opacity = '0';
+          this.round++;
+          document.getElementById('bag-progress').textContent = this.round;
+          setTimeout(() => {
+            this.locked = false;
+            this.nextQuestion();
+          }, 650);
+        } else {
+          recordAttempt(this.currentQ.target);
+          GameAudio.playGentleWrong();
+          el.classList.remove('shake-wrong');
+          void el.offsetWidth;
+          el.classList.add('shake-wrong');
+        }
+      }
+    };
+
+    /* =========================================================================
+       10. ACTIVITY 6: SANTA'S MYSTERY PRESENT
+       ========================================================================= */
+    const MysteryGame = {
+      opened: [],
+      total: 6,
+
+      init() {
+        document.getElementById('mystery-replay').onclick = () => this.start();
+        this.start();
+      },
+
+      start() {
+        this.opened = Array(this.total).fill(false);
+        this.render();
+      },
+
+      render() {
+        const count = this.opened.filter(Boolean).length;
+        document.getElementById('mystery-count').textContent = count;
+        document.getElementById('mystery-tree-svg').innerHTML = SVGs.tree(State.rewards.ornaments + count);
+
+        const grid = document.getElementById('mystery-grid');
+        grid.innerHTML = '';
+        for (let i = 0; i < this.total; i++) {
+          const box = document.createElement('button');
+          box.className = 'mystery-box' + (this.opened[i] ? ' opened' : '');
+          box.innerHTML = this.opened[i]
+            ? `<div style="font-size:2.4rem;">⭐</div><div style="font-weight:800;">Opened!</div>`
+            : `<div style="font-size:2.8rem;">🎁</div><div style="font-weight:900; font-size:1.15rem;">Present #${i + 1}</div>`;
+          if (!this.opened[i]) {
+            box.onclick = () => this.openChallenge(i);
+          }
+          grid.appendChild(box);
+        }
+      },
+
+      openChallenge(boxIdx) {
+        GameAudio.playPop();
+        const active = getActiveLetters();
+        const target = active[Math.floor(Math.random() * active.length)];
+        const kinds = ['findUpper', 'findLower', 'picToLetter', 'letterToPic', 'listen', 'miniTrace'];
+        const kind = kinds[boxIdx % kinds.length];
+        const body = document.getElementById('mystery-modal-body');
+
+        if (kind === 'miniTrace') {
+          body.innerHTML = `
+            <div style="font-size:1.35rem; font-weight:900;">Trace the mystery letter <span style="color:var(--red); font-size:1.7rem;">${target}</span>!</div>
+            <button class="btn btn-sm btn-blue" onclick="GameAudio.speakLetter('${target}')">🔊 Hear Letter</button>
+            <canvas id="mini-trace-canvas" width="260" height="240" style="border:4px solid #90caf9; border-radius:20px; background:#f4f9ff; touch-action:none; cursor:crosshair;"></canvas>
+            <button class="btn btn-green" id="mini-trace-done">✅ Done Tracing!</button>
+          `;
+          document.getElementById('modal-mystery').classList.add('open');
+          this.initMiniTrace(target, boxIdx);
+          return;
+        }
+
+        let prompt = '';
+        let visual = '';
+        let options = [];
+
+        if (kind === 'findUpper') {
+          prompt = `Find uppercase ${target}!`;
+          options = ['Q', 'R', 'S'].map(c => ({ label: c, ok: c === target }));
+        } else if (kind === 'findLower') {
+          prompt = `Find lowercase ${target.toLowerCase()}!`;
+          options = ['q', 'r', 's'].map(c => ({ label: c, ok: c === target.toLowerCase() }));
+        } else if (kind === 'picToLetter') {
+          prompt = `Which letter matches this picture?`;
+          visual = `<div style="width:130px;height:130px;">${SVGs.vocab(target)}</div>`;
+          options = ['Q', 'R', 'S'].map(c => ({ label: c, ok: c === target }));
+        } else if (kind === 'letterToPic') {
+          prompt = `Which picture starts with ${target}?`;
+          options = ['Q', 'R', 'S'].map(c => ({ label: '', svg: SVGs.vocab(c), ok: c === target }));
+        } else {
+          prompt = `Listen and find the letter!`;
+          visual = `<button class="btn btn-blue" onclick="GameAudio.speakLetter('${target}')">🔊 Listen Again</button>`;
+          options = ['Q', 'R', 'S'].map(c => ({ label: c, ok: c === target }));
+          setTimeout(() => GameAudio.speakLetter(target), 250);
+        }
+
+        body.innerHTML = `
+          <div style="font-size:1.4rem; font-weight:900; color:var(--ink);">${prompt}</div>
+          ${visual}
+          <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:8px;" id="mystery-opts"></div>
+        `;
+
+        const optWrap = document.getElementById('mystery-opts');
+        shuffleArr(options).forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-lg btn-snow' + (State.settings.showHints && opt.ok ? ' answer-hint' : '');
+          btn.style.minWidth = '110px';
+          btn.style.minHeight = '100px';
+          btn.style.fontSize = '2.4rem';
+          btn.innerHTML = opt.svg ? `<div style="width:84px;height:84px;">${opt.svg}</div>` : opt.label;
+          btn.onclick = () => {
+            if (opt.ok) {
+              this.completeChallenge(boxIdx, target);
+            } else {
+              recordAttempt(target);
+              GameAudio.playGentleWrong();
+              btn.classList.add('shake-wrong');
+              setTimeout(() => btn.classList.remove('shake-wrong'), 420);
+            }
+          };
+          optWrap.appendChild(btn);
+        });
+
+        document.getElementById('modal-mystery').classList.add('open');
+      },
+
+      initMiniTrace(target, boxIdx) {
+        const c = document.getElementById('mini-trace-canvas');
+        const ctx = c.getContext('2d');
+        const drawBg = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.save();
+          ctx.font = 'bold 180px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = 'rgba(23, 37, 64, 0.14)';
+          ctx.fillText(target, c.width / 2, c.height / 2 + 10);
+          ctx.restore();
+        };
+        drawBg();
+        let down = false, drew = false;
+        c.addEventListener('pointerdown', (e) => {
+          down = true; drew = true;
+          const r = c.getBoundingClientRect();
+          ctx.beginPath();
+          ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+        });
+        c.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          const r = c.getBoundingClientRect();
+          ctx.strokeStyle = '#d92638';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+          ctx.stroke();
+        });
+        c.addEventListener('pointerup', () => down = false);
+        document.getElementById('mini-trace-done').onclick = () => {
+          if (!drew) { showToast('Try tracing the letter first!'); return; }
+          this.completeChallenge(boxIdx, target);
+        };
+      },
+
+      completeChallenge(boxIdx, target) {
+        this.opened[boxIdx] = true;
+        this.closeModal();
+        GameAudio.playCorrect();
+        GameAudio.speakLetter(target);
+        awardReward('ornaments', target);
+        this.render();
+        showToast('🎄 You earned a Christmas ornament for Santa\'s tree!');
+        if (this.opened.every(Boolean)) {
+          setTimeout(() => {
+            Celebration.show('You decorated Santa\'s Christmas tree with 6 sparkling ornaments! 🎄', () => this.start());
+          }, 500);
+        }
+      },
+
+      closeModal() {
+        document.getElementById('modal-mystery').classList.remove('open');
+      }
+    };
+
+    /* =========================================================================
+       11. TEACHER MODE PANEL
+       ========================================================================= */
+    const TeacherPanel = {
+      open() {
+        if (State.settings.pinEnabled) {
+          Dialog.open('🔒 Enter Teacher PIN', `
+            <p style="font-weight:700;">Default PIN is <strong>1234</strong></p>
+            <input type="password" id="pin-input" maxlength="6" placeholder="Enter PIN" style="font-size:1.3rem; text-align:center; padding:8px; width:160px; margin:8px auto; border-radius:12px; border:2px solid #90caf9;">
+            <div style="display:flex; justify-content:center; gap:10px;">
+              <button class="btn btn-green" onclick="TeacherPanel.checkPin()">Unlock</button>
+              <button class="btn btn-snow" onclick="Dialog.close()">Cancel</button>
+            </div>
+          `);
+          setTimeout(() => document.getElementById('pin-input')?.focus(), 50);
+        } else {
+          this.showModal();
+        }
+      },
+
+      checkPin() {
+        const val = document.getElementById('pin-input')?.value || '';
+        if (val === State.settings.pinCode) {
+          Dialog.close();
+          this.showModal();
+        } else {
+          showToast('Incorrect PIN (default: 1234)');
+        }
+      },
+
+      showModal() {
+        const s = State.settings;
+        document.getElementById('t-let-Q').checked = s.activeLetters.Q;
+        document.getElementById('t-let-R').checked = s.activeLetters.R;
+        document.getElementById('t-let-S').checked = s.activeLetters.S;
+
+        Object.keys(s.enabledGames).forEach(g => {
+          const el = document.getElementById('t-game-' + g);
+          if (el) el.checked = s.enabledGames[g];
+        });
+
+        document.getElementById('t-difficulty').value = s.difficulty;
+        document.getElementById('t-timer').value = String(s.rainTimer);
+        document.getElementById('t-speed').value = String(s.rainSpeed);
+        document.getElementById('t-speed-val').textContent = Number(s.rainSpeed).toFixed(1);
+        document.getElementById('t-zh').checked = s.showZh;
+        document.getElementById('t-hints').checked = s.showHints;
+        document.getElementById('t-teams').checked = s.teamMode;
+        document.getElementById('t-pin-enabled').checked = s.pinEnabled;
+        document.getElementById('t-mute').checked = s.masterMute;
+        document.getElementById('t-music-on').checked = s.musicOn;
+        document.getElementById('t-melody').value = s.melody;
+        document.getElementById('t-music-vol').value = s.musicVol;
+        document.getElementById('t-voice-vol').value = s.voiceVol;
+        document.getElementById('t-sfx-on').checked = s.sfxOn;
+
+        this.renderSummary();
+        document.getElementById('modal-teacher').classList.add('open');
+      },
+
+      close() {
+        document.getElementById('modal-teacher').classList.remove('open');
+      },
+
+      bindInputs() {
+        const sync = () => {
+          const s = State.settings;
+          const q = document.getElementById('t-let-Q').checked;
+          const r = document.getElementById('t-let-R').checked;
+          const sl = document.getElementById('t-let-S').checked;
+          if (!q && !r && !sl) {
+            document.getElementById('t-let-Q').checked = true;
+            s.activeLetters = { Q: true, R: false, S: false };
+          } else {
+            s.activeLetters = { Q: q, R: r, S: sl };
+          }
+
+          Object.keys(s.enabledGames).forEach(g => {
+            s.enabledGames[g] = document.getElementById('t-game-' + g).checked;
+          });
+          s.difficulty = document.getElementById('t-difficulty').value;
+          s.rainTimer = Number(document.getElementById('t-timer').value);
+          s.rainSpeed = Number(document.getElementById('t-speed').value);
+          document.getElementById('t-speed-val').textContent = s.rainSpeed.toFixed(1);
+          s.showZh = document.getElementById('t-zh').checked;
+          s.showHints = document.getElementById('t-hints').checked;
+          s.teamMode = document.getElementById('t-teams').checked;
+          s.pinEnabled = document.getElementById('t-pin-enabled').checked;
+          s.masterMute = document.getElementById('t-mute').checked;
+          s.musicOn = document.getElementById('t-music-on').checked;
+          s.melody = document.getElementById('t-melody').value;
+          s.musicVol = Number(document.getElementById('t-music-vol').value);
+          s.voiceVol = Number(document.getElementById('t-voice-vol').value);
+          s.sfxOn = document.getElementById('t-sfx-on').checked;
+
+          saveState();
+          App.applySettings();
+          GameAudio.applyVolumes();
+        };
+
+        document.querySelectorAll('#modal-teacher input, #modal-teacher select').forEach(el => {
+          el.addEventListener('change', sync);
+          el.addEventListener('input', sync);
+        });
+      },
+
+      renderSummary() {
+        const st = State.stats;
+        const acc = (L) => st[L].attempts ? Math.round((st[L].correct / st[L].attempts) * 100) + '%' : '—';
+        document.getElementById('teacher-summary-box').innerHTML = `
+          <strong>Completed Rounds:</strong> ${st.completedGames}<br>
+          <strong>Letter Accuracy:</strong> Q: ${acc('Q')} | R: ${acc('R')} | S: ${acc('S')}<br>
+          <strong>Rewards:</strong> ⭐${State.rewards.stars} 🍬${State.rewards.candy} 🍪${State.rewards.cookies} 🎄${State.rewards.ornaments} 🎁${State.rewards.presents}
+        `;
+      },
+
+      shuffleAll() {
+        if (App.currentScreen === 'surprise') SurpriseGame.order = shuffleArr(getActiveLetters());
+        if (App.currentScreen === 'memory') MemoryGame.start();
+        if (App.currentScreen === 'bag') BagGame.nextQuestion();
+        showToast('Questions shuffled!');
+      },
+
+      resetCurrentGame() {
+        this.close();
+        App.openActivity(App.currentScreen);
+        showToast('Current activity reset!');
+      },
+
+      confirmResetAll() {
+        Dialog.open('⚠️ Reset All Scores?', `
+          <p style="font-weight:700;">This will clear all rewards, team scores, and classroom statistics.</p>
+          <div style="display:flex; justify-content:center; gap:12px; margin-top:10px;">
+            <button class="btn btn-red" onclick="TeacherPanel.doResetAll()">Yes, Reset All</button>
+            <button class="btn btn-snow" onclick="Dialog.close()">Cancel</button>
+          </div>
+        `);
+      },
+
+      doResetAll() {
+        State.rewards = { stars: 0, candy: 0, cookies: 0, ornaments: 0, presents: 0 };
+        State.teams.scores = { red: 0, green: 0, blue: 0, yellow: 0 };
+        State.stats = { Q: { correct: 0, attempts: 0 }, R: { correct: 0, attempts: 0 }, S: { correct: 0, attempts: 0 }, completedGames: 0 };
+        saveState();
+        App.renderRewards();
+        this.renderSummary();
+        Dialog.close();
+        showToast('All scores and rewards have been reset.');
+      },
+
+      preview(game) {
+        this.close();
+        App.openActivity(game);
+      }
+    };
+
+    /* =========================================================================
+       12. MAIN APP CONTROLLER & INITIALIZATION
+       ========================================================================= */
+    const App = {
+      currentScreen: 'home',
+      isPaused: false,
+      classroomMode: false,
+      activityOrder: ['surprise', 'rain', 'memory', 'write', 'bag', 'mystery'],
+
+      init() {
+        this.buildAmbientBg();
+        GameAudio.initVoices();
+        TeacherPanel.bindInputs();
+
+        document.getElementById('home-santa-wrap').innerHTML = `<div class="santa-svg-wrap">${SVGs.santa(true)}</div>`;
+        document.getElementById('home-santa-wrap').onclick = () => {
+          GameAudio.playPop();
+          const active = getActiveLetters();
+          GameAudio.speakLetter(active[Math.floor(Math.random() * active.length)]);
+          spawnSparkles(window.innerWidth * 0.25, window.innerHeight * 0.35, '🎅');
+        };
+
+        document.getElementById('btn-enable-audio-now').onclick = () => {
+          GameAudio.unlock();
+          GameAudio.playCorrect();
+        };
+
+        document.getElementById('btn-home').onclick = () => this.openActivity('home');
+        document.getElementById('btn-teacher-gear').onclick = () => TeacherPanel.open();
+        document.getElementById('btn-pause-global').onclick = () => this.togglePause();
+
+        document.getElementById('btn-audio-toggle').onclick = () => {
+          if (!GameAudio.isUnlocked) {
+            GameAudio.unlock();
+          } else {
+            State.settings.masterMute = !State.settings.masterMute;
+            saveState();
+            GameAudio.applyVolumes();
+            this.updateAudioButton();
+          }
+        };
+
+        document.getElementById('btn-classroom-mode').onclick = () => {
+          this.classroomMode = !this.classroomMode;
+          document.body.classList.toggle('classroom-mode', this.classroomMode);
+          document.getElementById('btn-classroom-mode').textContent = this.classroomMode ? '🏫 Exit Class' : '🏫 Classroom';
+          showToast(this.classroomMode ? 'Classroom Mode ON (Teacher settings hidden)' : 'Classroom Mode OFF');
+        };
+
+        document.getElementById('btn-fullscreen').onclick = () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        };
+
+        document.querySelectorAll('.team-pill').forEach(pill => {
+          pill.onclick = () => {
+            State.teams.active = pill.dataset.team;
+            saveState();
+            this.renderRewards();
+          };
+        });
+
+        window.addEventListener('resize', () => {
+          if (this.currentScreen === 'write') WriteGame.resizeCanvas();
+        });
+
+        this.applySettings();
+        this.renderRewards();
+        this.updateAudioButton();
+      },
+
+      buildAmbientBg() {
+        // String lights
+        const lights = document.getElementById('string-lights');
+        for (let i = 0; i < 20; i++) {
+          const b = document.createElement('div');
+          b.className = 'light-bulb';
+          lights.appendChild(b);
+        }
+        // Stars
+        const stars = document.getElementById('stars-layer');
+        for (let i = 0; i < 36; i++) {
+          const s = document.createElement('div');
+          s.className = 'bg-star';
+          const sz = 2 + Math.random() * 4;
+          s.style.width = sz + 'px';
+          s.style.height = sz + 'px';
+          s.style.left = Math.random() * 100 + '%';
+          s.style.top = Math.random() * 62 + '%';
+          s.style.animationDelay = (Math.random() * 3) + 's';
+          stars.appendChild(s);
+        }
+        // Snowflakes
+        const snow = document.getElementById('snow-layer');
+        for (let i = 0; i < 26; i++) {
+          const f = document.createElement('div');
+          f.className = 'snowflake';
+          f.textContent = i % 3 === 0 ? '❄' : '•';
+          f.style.left = Math.random() * 100 + '%';
+          f.style.fontSize = (10 + Math.random() * 14) + 'px';
+          f.style.animationDuration = (7 + Math.random() * 9) + 's';
+          f.style.animationDelay = (-Math.random() * 12) + 's';
+          snow.appendChild(f);
+        }
+      },
+
+      applySettings() {
+        document.body.classList.toggle('show-zh', State.settings.showZh);
+        document.getElementById('team-bar').classList.toggle('visible', State.settings.teamMode);
+        document.querySelectorAll('.activity-card[data-game]').forEach(card => {
+          const enabled = State.settings.enabledGames[card.dataset.game] !== false;
+          card.classList.toggle('disabled-game', !enabled);
+        });
+      },
+
+      renderRewards() {
+        const r = State.rewards;
+        document.getElementById('stat-stars').textContent = r.stars;
+        document.getElementById('stat-candy').textContent = r.candy;
+        document.getElementById('stat-cookies').textContent = r.cookies;
+        document.getElementById('stat-ornaments').textContent = r.ornaments;
+        document.getElementById('stat-presents').textContent = r.presents;
+
+        const totalDecor = r.ornaments + Math.floor((r.stars + r.candy + r.cookies + r.presents) / 4);
+        document.getElementById('home-tree-wrap').innerHTML = SVGs.tree(totalDecor);
+        document.getElementById('home-tree-count').textContent = totalDecor;
+
+        ['red', 'green', 'blue', 'yellow'].forEach(t => {
+          const sc = document.getElementById('team-score-' + t);
+          if (sc) sc.textContent = State.teams.scores[t] || 0;
+        });
+        document.querySelectorAll('.team-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.team === State.teams.active);
+        });
+      },
+
+      updateAudioButton() {
+        const btn = document.getElementById('btn-audio-toggle');
+        if (!GameAudio.isUnlocked || State.settings.masterMute) {
+          btn.textContent = '🔇 Audio';
+        } else {
+          btn.textContent = '🔊 Audio';
+        }
+      },
+
+      togglePause() {
+        this.isPaused = !this.isPaused;
+        document.body.classList.toggle('is-paused', this.isPaused);
+        document.getElementById('btn-pause-global').textContent = this.isPaused ? '▶️ Resume' : '⏸️ Pause';
+        showToast(this.isPaused ? '⏸️ Game Paused' : '▶️ Game Resumed');
+      },
+
+      openActivity(name) {
+        RainGame.stop();
+        cancelAnimationFrame(WriteGame.animFrame);
+        if (this.isPaused) this.togglePause();
+
+        this.currentScreen = name;
+        document.querySelectorAll('.screen').forEach(sc => sc.classList.remove('active'));
+        const target = document.getElementById('screen-' + name);
+        if (target) target.classList.add('active');
+
+        if (name === 'surprise') SurpriseGame.init();
+        else if (name === 'rain') RainGame.init();
+        else if (name === 'memory') MemoryGame.init();
+        else if (name === 'write') {
+          WriteGame.init();
+          setTimeout(() => WriteGame.resizeCanvas(), 60);
+        }
+        else if (name === 'bag') BagGame.init();
+        else if (name === 'mystery') MysteryGame.init();
+      },
+
+      nextActivity(current) {
+        const enabled = this.activityOrder.filter(g => State.settings.enabledGames[g] !== false);
+        const i = enabled.indexOf(current);
+        const next = enabled[(i + 1) % enabled.length] || 'home';
+        this.openActivity(next);
+      }
+    };
+
+    window.onload = () => App.init();
+  </script>
+</body>
+</html>
